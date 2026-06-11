@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Salesly">
+<meta name="theme-color" content="#23bfcd">
+<title>Salesly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@10..48,400;10..48,600;10..48,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<style>
+:root{
+  --paper:#ffffff; --surface:#ffffff; --surface-2:#f5f8f9;
+  --ink:#13242a; --ink-soft:#485b62; --ink-faint:#8a9aa0;
+  --line:#e6ebed; --line-strong:#d2dadd;
+  --teal:#23bfcd; --teal-deep:#0e6d78; --teal-wash:#e2f6f8;
+  --amber:#bf6b16; --amber-wash:#fbeede;
+  --green:#2f7d3f; --green-wash:#e6f1e4;
+  --danger:#b3402f; --danger-wash:#f7e6e2;
+  --shadow:0 1px 2px rgba(19,36,42,.05),0 8px 24px rgba(19,36,42,.07);
+  --shadow-lg:0 12px 48px rgba(19,36,42,.20);
+  --sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --display:'Bricolage Grotesque',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;line-height:1.45;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea,select{font-family:inherit;font-size:16px;}
+::-webkit-scrollbar{width:0;height:0;}
+#app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto;background:var(--paper);position:relative;}
+
+header{padding:calc(var(--safe-top) + 14px) 16px 10px;background:var(--surface);color:var(--ink);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);}
+header .ht{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+header .hbtns{padding-top:2px;}
+.brandlogo{display:flex;align-items:center;gap:9px;}
+.brandtile{width:34px;height:34px;border-radius:10px;background:var(--teal);display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 2px 8px rgba(35,191,205,.32);}
+.brandtile svg{display:block;}
+.brandword{font-family:var(--display);font-weight:700;font-style:italic;font-size:21px;letter-spacing:-.02em;color:var(--ink);}
+.brandword .s{color:var(--teal);}
+.poweredby{font-size:9.5px;color:var(--ink-faint);font-family:var(--mono);margin-top:1px;letter-spacing:.02em;}
+.poweredby b{color:var(--teal);font-weight:700;}
+.tplopt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;width:100%;padding:11px 13px;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);cursor:pointer;font-family:inherit;}
+.tplopt b{font-size:13.5px;color:var(--ink);font-weight:600;}
+.tplopt .tplprev{font-size:11px;color:var(--ink-faint);line-height:1.4;}
+.tplopt.on{border-color:var(--teal);background:var(--teal-wash);}
+.tplopt.on b{color:var(--teal-deep);}
+header h1{font-family:var(--display);font-weight:700;font-size:20px;margin:0;letter-spacing:-.01em;}
+header .sub{font-size:11px;color:var(--ink-faint);font-family:var(--mono);margin-top:3px;}
+.synclink{display:inline-flex;align-items:center;gap:5px;margin-top:5px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-soft);font-size:10.5px;font-family:var(--mono);padding:3px 8px;border-radius:20px;cursor:pointer;}
+.synclink:active{background:var(--teal-wash);}
+.syncdot{width:7px;height:7px;border-radius:50%;background:var(--ink-faint);display:inline-block;}
+.syncdot.on{background:var(--teal);box-shadow:0 0 0 2px rgba(35,191,205,.3);}
+.hbtns{display:flex;gap:6px;}
+.hbtn{background:var(--teal-wash);color:var(--teal-deep);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;}
+.hbtn:active{background:#cdeef1;}
+.hbtn.sv{background:var(--amber);}
+.searchbar{margin-top:10px;position:relative;}
+.searchbar input{width:100%;background:rgba(255,255,255,.95);border:none;border-radius:12px;padding:11px 12px 11px 38px;font-size:15px;color:var(--ink);}
+.searchbar svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5;}
+
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;}
+.tab{flex:1;padding:11px 6px;font-size:12px;font-weight:600;color:var(--ink-faint);text-align:center;border-bottom:2px solid transparent;}
+.tab.on{color:var(--teal);border-bottom-color:var(--teal);}
+
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--safe-bottom) + 90px);}
+
+.cityrow{border-bottom:1px solid var(--line);background:var(--surface);}
+.cityhdr{display:flex;align-items:center;gap:10px;padding:14px 16px;width:100%;text-align:left;}
+.cityhdr:active{background:var(--surface-2);}
+.cityname{font-family:var(--display);font-weight:600;font-size:16px;flex:1;}
+.citycount{font-family:var(--mono);font-size:12px;color:var(--ink-faint);background:var(--surface-2);padding:2px 9px;border-radius:20px;}
+.chev{transition:transform .2s;opacity:.5;}
+.cityrow.open .chev{transform:rotate(90deg);}
+.officelist{display:none;background:var(--surface-2);}
+.cityrow.open .officelist{display:block;}
+
+.office{padding:13px 16px 13px 22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;}
+.office:active{background:#f0ece2;}
+.office .onm{flex:1;min-width:0;}
+.office .otitle{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.office .oaddr{font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.badges{display:flex;gap:4px;flex-shrink:0;}
+.dot{width:8px;height:8px;border-radius:50%;}
+.dot.visited{background:var(--green);}
+.dot.scanner{background:var(--teal);}
+.dot.note{background:var(--amber);}
+.pill{font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:6px;font-weight:500;}
+.pill.sc{background:var(--teal-wash);color:var(--teal-deep);}
+
+.empty{text-align:center;padding:60px 30px;color:var(--ink-faint);}
+.empty h3{font-family:var(--display);color:var(--ink-soft);margin:0 0 6px;}
+
+.fab{position:fixed;bottom:calc(var(--safe-bottom) + 18px);left:50%;transform:translateX(-50%);max-width:560px;width:calc(100% - 32px);display:flex;gap:10px;z-index:30;pointer-events:none;}
+.fab>*{pointer-events:auto;}
+.fab-add{flex:1;background:var(--teal);color:#fff;border-radius:14px;padding:15px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--shadow-lg);}
+.fab-add:active{background:var(--teal-deep);}
+.fab-exp{background:var(--teal-deep);color:#fff;border-radius:14px;padding:15px 17px;font-weight:600;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:7px;}
+
+.sheet-bg{position:fixed;inset:0;background:rgba(15,33,30,.45);z-index:4000;opacity:0;pointer-events:none;transition:opacity .25s;}
+.sheet-bg.show{opacity:1;pointer-events:auto;}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--paper);border-radius:20px 20px 0 0;z-index:4001;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);max-height:calc(100dvh - var(--safe-top) - 12px);display:flex;flex-direction:column;box-shadow:var(--shadow-lg);overflow:hidden;}
+.sheet.show{transform:translateY(0);}
+.sheet-grip{width:38px;height:5px;background:var(--line-strong);border-radius:3px;margin:10px auto 4px;flex:0 0 auto;}
+.sheet-hd{display:flex;align-items:center;gap:10px;padding:8px 16px 14px;border-bottom:1px solid var(--line);flex:0 0 auto;}
+.sheet-hd h2{font-family:var(--display);font-size:19px;margin:0;flex:1;font-weight:700;}
+.sheet-x{font-size:22px;color:var(--ink-faint);padding:2px 6px;line-height:1;}
+.sheet-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px;padding-bottom:calc(var(--safe-bottom) + 28px);}
+
+.fld{margin-bottom:20px;}
+.fld label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:8px;}
+.fld input,.fld textarea,.fld select{width:100%;background:var(--surface);border:1px solid var(--line-strong);border-radius:11px;padding:13px 12px;color:var(--ink);}
+.fld textarea{min-height:80px;resize:vertical;line-height:1.5;}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:var(--teal);}
+.pinbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.visitbox{display:flex;flex-direction:column;gap:9px;}
+.visitadd{display:flex;gap:8px;align-items:center;}
+.visitadd input[type=date]{flex:1;font-family:var(--mono);font-size:13px;padding:9px 10px;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);}
+.visitbtn{flex:0 0 auto;width:auto;background:var(--teal-wash);border:1.5px solid var(--teal);color:var(--teal-deep);padding:9px 12px;}
+.visitlist{display:flex;flex-direction:column;gap:6px;}
+.visititem{display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:14px;}
+.visitdel{font-size:12px;color:var(--danger);background:none;border:none;cursor:pointer;padding:4px;}
+.visitempty{font-size:13px;color:var(--ink-faint);font-style:italic;}
+.activefld{margin-bottom:18px;}
+.activetoggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;background:none;border:none;padding:0;width:auto;}
+.activetoggle .activeknob{position:relative;width:46px;height:27px;border-radius:14px;background:var(--line-strong);transition:background .2s;flex:0 0 auto;}
+.activetoggle .activeknob::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.activetoggle.on .activeknob{background:var(--green);}
+.activetoggle.on .activeknob::after{transform:translateX(19px);}
+.activetoggle .activelabel{font-size:15px;font-weight:600;color:var(--ink);}
+.vcolorrow{display:flex;gap:7px;}
+.vcolorbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;padding:9px 6px;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer;}
+.vcolorbtn.on{border-color:var(--ink);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--ink);}
+.vnote{width:100%;font-size:13px;padding:9px 10px;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);}
+.vdot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:0 0 auto;vertical-align:middle;margin-right:6px;border:1px solid rgba(0,0,0,.1);}
+.vleft{display:inline-flex;align-items:center;gap:2px;flex-wrap:wrap;}
+.vnotetag{font-size:12px;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin-left:7px;}
+.pinbtn{display:inline-flex;align-items:center;gap:7px;width:auto;flex:0 0 auto;background:var(--teal-wash);border:1.5px solid var(--teal);color:var(--teal-deep);padding:11px 14px;}
+.pinbtn:active{background:#cfe7e1;}
+.pinbtn:disabled{opacity:.6;}
+.pinstatus{font-family:var(--mono);font-size:12px;color:var(--ink-soft);flex:1 1 auto;min-width:120px;}
+.row2{display:flex;gap:10px;}
+.row2>*{flex:1;}
+
+.scanopts{display:flex;flex-wrap:wrap;gap:7px;}
+.scanopt{padding:9px 13px;border-radius:10px;background:var(--surface);border:1.5px solid var(--line-strong);font-size:13px;font-weight:600;color:var(--ink-soft);}
+.scanopt.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+
+.detail-map{width:100%;height:170px;border:none;border-radius:14px;background:var(--surface-2);margin-bottom:14px;}
+.maplinks{display:flex;gap:8px;margin-bottom:16px;}
+.maplink{flex:1;text-align:center;background:var(--teal-wash);color:var(--teal-deep);padding:11px;border-radius:11px;font-weight:600;font-size:13px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;}
+.maplink:active{background:#cfe6e0;}
+
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;}
+.dcard .dl{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);font-weight:700;}
+.dcard .dv{font-size:14px;font-weight:600;margin-top:3px;word-break:break-word;}
+.dcard.full{grid-column:1/-1;}
+.dcard a.dv{color:var(--teal);text-decoration:none;}
+.notebox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px;white-space:pre-wrap;font-size:14px;line-height:1.55;color:var(--ink-soft);min-height:40px;}
+
+.actions{display:flex;gap:9px;margin-top:4px;}
+.btn{flex:1;border-radius:12px;padding:13px;font-weight:700;font-size:14px;text-align:center;display:flex;align-items:center;justify-content:center;gap:7px;}
+.btn-primary{background:var(--teal);color:#fff;}
+.btn-primary:active{background:var(--teal-deep);}
+.btn-ghost{background:var(--surface);border:1.5px solid var(--line-strong);color:var(--ink-soft);}
+.btn-danger{background:var(--danger-wash);color:var(--danger);}
+.btn-danger:active{background:#f0d6cf;}
+
+.toast{position:fixed;bottom:calc(var(--safe-bottom) + 96px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:30px;font-size:13px;font-weight:600;z-index:80;opacity:0;transition:all .3s;pointer-events:none;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow-lg);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast .undo{color:var(--amber);font-weight:700;text-decoration:underline;pointer-events:auto;}
+
+.statbar{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--line);}
+.stat{flex:1;text-align:center;padding:9px 4px;border-right:1px solid var(--line);}
+.stat:last-child{border-right:none;}
+.stat .sv{font-family:var(--display);font-weight:700;font-size:17px;}
+.stat .sl{font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);font-weight:600;}
+.stat.v .sv{color:var(--green);}
+.stat.s .sv{color:var(--teal);}
+
+.exp-opt{display:flex;align-items:center;gap:13px;padding:15px;background:var(--surface);border:1px solid var(--line);border-radius:13px;margin-bottom:11px;width:100%;text-align:left;}
+.exp-opt:active{background:var(--surface-2);}
+.exp-ic{width:42px;height:42px;border-radius:11px;background:var(--teal-wash);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.exp-opt .et{font-weight:700;font-size:15px;}
+.exp-opt .ed{font-size:12px;color:var(--ink-soft);margin-top:1px;}
+.filterbar{display:flex;gap:7px;padding:10px 16px;background:var(--surface-2);border-bottom:1px solid var(--line);overflow-x:auto;}
+.daterangebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:var(--surface-2);border-bottom:1px solid var(--line);}
+.daterangebar label{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-right:4px;}
+.daterangebar input[type=date]{font-family:var(--mono);font-size:13px;padding:7px 9px;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);}
+.daterangebar .drclear{font-size:12px;color:var(--teal);background:none;border:none;padding:6px;cursor:pointer;}
+.caret{font-size:9px;opacity:.7;}
+.subchip{font-family:inherit;font-size:13px;padding:7px 13px;border:1.5px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;}
+.subchip.on{background:var(--teal);color:#fff;border-color:var(--teal);}
+.fchip{font-size:12px;font-weight:600;padding:7px 13px;border-radius:20px;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink-soft);white-space:nowrap;flex-shrink:0;}
+.fchip:focus{outline:none;}
+.fchip:focus-visible{outline:none;}
+.fchip.on{background:var(--teal-deep);color:#fff;border-color:var(--teal-deep);}
+/* ---- grouped control card (priority filters) ---- */
+.ctrlwrap{padding:11px 14px 10px;background:var(--surface-2);border-bottom:1px solid var(--line);}
+.iconrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.ficon{font-family:inherit;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:8px 15px;border-radius:999px;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink-soft);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .12s,color .12s,border-color .12s;}
+.ficon svg{width:15px;height:15px;flex:0 0 auto;}
+.ficon .cv{font-size:9px;opacity:.6;transition:transform .15s;}
+.ficon.open .cv{transform:rotate(180deg);}
+.ficon:focus,.ficon:focus-visible{outline:none;}
+.ficon.act{background:var(--teal-deep);color:#fff;border-color:var(--teal-deep);}
+.ficon.g.act{background:var(--green);border-color:var(--green);}
+.ficon.h.act{background:var(--amber);border-color:var(--amber);}
+.exppanel{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:9px;padding:11px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;}
+.segset{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.seg{font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 16px;border-radius:999px;background:var(--surface-2);color:var(--ink-soft);border:1px solid #e8e3d7;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .12s,color .12s,border-color .12s;}
+.seg:focus,.seg:focus-visible{outline:none;}
+.seg.on{background:var(--teal-deep);color:#fff;border-color:var(--teal-deep);}
+.heatset{display:flex;gap:9px;justify-content:center;}
+.heat{font-family:inherit;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);padding:8px 16px;border-radius:999px;background:var(--surface-2);border:1px solid #e8e3d7;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s;}
+.heat:focus,.heat:focus-visible{outline:none;}
+.heat .hd{width:11px;height:11px;border-radius:50%;flex:0 0 auto;}
+.heat b{font-family:var(--mono);font-size:13px;font-weight:700;}
+.heat.on{background:var(--teal-deep);border-color:var(--teal-deep);}
+.heat.on b{color:#fff;}
+.morebtn{font-family:inherit;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:8px 15px;border-radius:999px;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink-faint);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.morebtn .cv{font-size:9px;opacity:.6;transition:transform .15s;}
+.morebtn.open .cv{transform:rotate(180deg);}
+.morebtn:focus,.morebtn:focus-visible{outline:none;}
+.moredrawer{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin-top:9px;padding:11px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;}
+.moredivide{width:100%;height:0;border-top:1px dashed var(--line);margin:3px 0;}
+.morelabel{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);}
+.clearwrap{display:flex;justify-content:center;margin-top:9px;height:0;overflow:hidden;transition:height .15s;}
+.clearwrap.show{height:auto;margin-top:10px;}
+.clearbtn{font-family:inherit;font-size:12px;font-weight:600;color:var(--teal);background:none;border:none;cursor:pointer;padding:3px 8px;}
+.fchip.expanded{background:var(--surface);color:var(--teal-deep);border-color:var(--teal-deep);box-shadow:inset 0 0 0 1px var(--teal-deep);}
+.loading{text-align:center;padding:70px 20px;color:var(--ink-faint);font-family:var(--mono);font-size:13px;}
+
+/* ---------- Map view ---------- */
+#mapview{display:none;flex:1;position:relative;z-index:1;}
+#mapview.on{display:flex;}
+body.sheet-open #mapview{z-index:0;}
+body.sheet-open #mapview .leaflet-container{pointer-events:none;}
+#map{flex:1;width:100%;height:100%;background:var(--surface-2);}
+#mapcount{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:500;background:var(--teal-deep);color:#fff;font-size:12px;font-weight:600;font-family:var(--mono);padding:6px 14px;border-radius:20px;box-shadow:var(--shadow);pointer-events:none;}
+.leaflet-container{font-family:var(--sans);}
+.leaflet-popup-content-wrapper{border-radius:13px;box-shadow:var(--shadow-lg);}
+.leaflet-popup-content{margin:12px 14px;}
+.popup-nm{font-family:var(--display);font-weight:700;font-size:15px;color:var(--ink);margin-bottom:3px;line-height:1.25;}
+.popup-ad{font-size:12px;color:var(--ink-soft);margin-bottom:8px;}
+.popup-sc{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:600;background:var(--teal-wash);color:var(--teal-deep);padding:2px 7px;border-radius:6px;margin-bottom:8px;}
+.popup-btn{display:block;width:100%;background:var(--teal);color:#fff;text-align:center;padding:9px;border-radius:9px;font-weight:700;font-size:13px;border:none;}
+.popup-note{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--ink-soft);margin-bottom:8px;max-height:80px;overflow-y:auto;white-space:pre-wrap;line-height:1.45;}
+.popup-note .pnl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);margin-bottom:3px;}
+.popup-quick{width:100%;border:1px solid var(--line-strong);border-radius:8px;padding:7px 9px;font-size:13px;margin-bottom:7px;resize:vertical;min-height:36px;}
+.popup-row{display:flex;gap:6px;}
+.popup-btn.ghost{background:var(--surface);border:1.5px solid var(--line-strong);color:var(--ink-soft);flex:1;}
+.popup-btn.add{flex:1;}
+.popup-meta{font-size:11px;color:var(--teal-deep);font-weight:600;margin-bottom:7px;font-family:var(--mono);}
+.locate-btn{position:absolute;bottom:calc(var(--safe-bottom) + 90px);right:14px;z-index:600;width:52px;height:52px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);}
+.locate-btn:active{background:var(--teal-deep);}
+.locate-btn.locating svg{animation:spin 1s linear infinite;}
+.locate-btn.following{background:var(--teal-deep);box-shadow:var(--shadow-lg),0 0 0 0 rgba(35,191,205,.5);animation:followpulse 2s ease-out infinite;}
+@keyframes followpulse{0%{box-shadow:var(--shadow-lg),0 0 0 0 rgba(35,191,205,.5);}70%{box-shadow:var(--shadow-lg),0 0 0 14px rgba(35,191,205,0);}100%{box-shadow:var(--shadow-lg),0 0 0 0 rgba(35,191,205,0);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+.userdot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 4px rgba(26,115,232,.25),0 2px 6px rgba(0,0,0,.3);}
+.nearby-toggle{position:absolute;bottom:calc(var(--safe-bottom) + 90px);left:14px;z-index:600;background:var(--teal-deep);color:#fff;border-radius:24px;padding:11px 16px;font-size:13px;font-weight:700;box-shadow:var(--shadow-lg);display:none;align-items:center;gap:7px;}
+.nearby-toggle.show{display:flex;}
+.route-btn{position:absolute;bottom:calc(var(--safe-bottom) + 140px);left:14px;z-index:600;background:var(--amber);color:#fff;border:none;border-radius:24px;padding:11px 16px;font-size:13px;font-weight:700;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:7px;cursor:pointer;}
+.pin{background:var(--teal);width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);}
+.pin.visited{background:var(--green);}
+.pin.scanner{background:var(--amber);}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="ht">
+    <div>
+      <div class="brandlogo">
+        <span class="brandtile"><svg width="34" height="34" viewBox="0 0 34 34"><text x="17.5" y="17.5" text-anchor="middle" dominant-baseline="central" font-family="'Bricolage Grotesque',Georgia,serif" font-size="22" font-weight="700" font-style="italic" fill="#fff">S</text></svg></span>
+        <span class="brandword"><span class="s">S</span>alesly</span>
+      </div>
+      <div class="sub" id="subline">loading…</div>
+      <button id="btnSync" class="synclink" aria-label="Team sync settings">
+        <span id="syncDot" class="syncdot"></span><span id="syncLabel">Team sync: off</span>
+      </button>
+      <button id="meBadge" class="synclink" aria-label="Who am I" style="display:none;margin-left:6px;">Set who you are</button>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" id="btnView" aria-label="Toggle map view">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3L3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg>
+        Map
+      </button>
+      <button class="hbtn" id="btnExport" aria-label="Export">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        Export
+      </button>
+    </div>
+  </div>
+  <div class="searchbar">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+    <input id="search" type="search" placeholder="Search offices, cities, doctors…" autocomplete="off">
+  </div>
+</header>
+<div class="statbar" id="statbar"></div>
+<div class="ctrlwrap" id="filterbar">
+  <div class="iconrow">
+    <button class="ficon" data-grp="visit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+      <span>Visit</span><span class="cv">▾</span>
+    </button>
+    <button class="ficon g" data-grp="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>
+      <span>Status</span><span class="cv">▾</span>
+    </button>
+    <button class="ficon h" data-grp="heat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c1 4 5 5 5 9a5 5 0 01-10 0c0-1 .5-2 1-3 .5 2 2 2 2 0 0-2-1-3 2-6z"/></svg>
+      <span>Heat</span><span class="cv">▾</span>
+    </button>
+    <button class="morebtn" id="moreBtn">More <span class="cv">▾</span></button>
+  </div>
+
+  <div class="exppanel" id="exp_visit" style="display:none;">
+    <div class="segset" id="seg_visit">
+      <button class="seg" data-gv="visited">Visited</button>
+      <button class="seg" data-gv="unvisited">Not visited</button>
+      <button class="seg" data-gv="mine">Mine</button>
+    </div>
+  </div>
+  <div class="exppanel" id="exp_status" style="display:none;">
+    <div class="segset" id="seg_status">
+      <button class="seg" data-gs="active">Active</button>
+      <button class="seg" data-gs="inactive">Inactive</button>
+    </div>
+  </div>
+  <div class="exppanel" id="exp_heat" style="display:none;">
+    <div class="heatset" id="seg_heat">
+      <button class="heat" data-gh="green" aria-label="Good"><span class="hd" style="background:var(--green)"></span><b id="hc_green">0</b></button>
+      <button class="heat" data-gh="yellow" aria-label="Okay"><span class="hd" style="background:#bf9b16"></span><b id="hc_yellow">0</b></button>
+      <button class="heat" data-gh="red" aria-label="Poor"><span class="hd" style="background:var(--danger)"></span><b id="hc_red">0</b></button>
+    </div>
+  </div>
+
+  <div class="moredrawer" id="moreDrawer" style="display:none;"></div>
+  <div class="clearwrap"><button class="clearbtn" id="clearBtn">Clear all filters</button></div>
+</div>
+<main id="main"><div class="loading">Loading Salesly…</div></main>
+<div id="mapview"><div id="map"></div><div id="mapcount"></div>
+  <button class="locate-btn" id="locateBtn" aria-label="Find my location">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+  </button>
+  <button class="nearby-toggle" id="nearbyBtn">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 1118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span id="nearbyLabel">Nearest 25</span>
+  </button>
+  <button class="route-btn" id="routeBtn">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 16.5V9a4 4 0 014-4h4M18 7.5V9"/></svg>
+    <span>Route</span>
+  </button>
+</div>
+</div>
+
+<div class="fab">
+  <button class="fab-add" id="btnAdd">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+    Add Record
+  </button>
+  <button class="fab-exp" id="btnEmail">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7l9 6 9-6M3 7v10a2 2 0 002 2h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2z"/></svg>
+  </button>
+</div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"><div class="sheet-grip"></div><div class="sheet-hd"><h2 id="sheetTitle"></h2><button class="sheet-x" id="sheetX">✕</button></div><div class="sheet-body" id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED_B64="";
+const SK="salesly_v1";        // overrides+additions+deletions
+const CFG_KEY="salesly_cfg";  // CRM name + custom field definitions (admin-set)
+
+/* ---------- Salesly field config ----------
+   The sales engine (visited, heat, active, reps, routes, map, sync) is universal.
+   What varies by industry is the RECORD: its name and its custom fields. Core
+   location fields are fixed (name, addr, city, state, zip, lat, lng) because the
+   map and routing depend on them. Custom fields are unlimited: each is
+   {key, label, type} where key is a stable id ("c1","c2",…) and label is what the
+   admin calls it ("Scanner", "Roof type", "Decision maker"…). type is "text" for
+   now (future: select/date). Templates seed 6 sensible fields per industry; the
+   Sandbox template lets the admin name everything for a white-label feel. */
+const FIELD_TEMPLATES={
+  dental:{crm:"Dental Sales", fields:[
+    {key:"c1",label:"Scanner"},{key:"c2",label:"Current Lab"},{key:"c3",label:"Doctors"},
+    {key:"c4",label:"Office Hours"},{key:"c5",label:"Visit Day / Time"},{key:"c6",label:"Phone"}]},
+  meddevice:{crm:"Medical Device Sales", fields:[
+    {key:"c1",label:"Specialty"},{key:"c2",label:"Current Vendor"},{key:"c3",label:"Decision Maker"},
+    {key:"c4",label:"Facility Type"},{key:"c5",label:"Best Time"},{key:"c6",label:"Phone"}]},
+  homeservices:{crm:"Home Services Sales", fields:[
+    {key:"c1",label:"Property Type"},{key:"c2",label:"Last Service"},{key:"c3",label:"Owner / Contact"},
+    {key:"c4",label:"System / Equipment"},{key:"c5",label:"Best Time"},{key:"c6",label:"Phone"}]},
+  generic:{crm:"Field Sales", fields:[
+    {key:"c1",label:"Category"},{key:"c2",label:"Current Provider"},{key:"c3",label:"Contact"},
+    {key:"c4",label:"Details"},{key:"c5",label:"Best Time"},{key:"c6",label:"Phone"}]},
+  sandbox:{crm:"", fields:[
+    {key:"c1",label:"Field 1"},{key:"c2",label:"Field 2"},{key:"c3",label:"Field 3"},
+    {key:"c4",label:"Field 4"},{key:"c5",label:"Field 5"},{key:"c6",label:"Field 6"}]}
+};
+let CFG={crm:"Salesly", template:"", fields:[]};   // blank until setup
+function loadCfg(){ try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||"null"); if(c&&Array.isArray(c.fields)) CFG=c;}catch(e){} }
+function saveCfg(){ try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG));}catch(e){} }
+function fieldLabel(key){ const f=(CFG.fields||[]).find(x=>x.key===key); return f?f.label:key; }
+function nextFieldKey(){ let n=1; while((CFG.fields||[]).some(f=>f.key==="c"+n)) n++; return "c"+n; }
+const LOGO_KEY="salesly_logo";   // optional data-URL logo set by admin
+function loadLogo(){ try{return localStorage.getItem(LOGO_KEY)||"";}catch(e){return "";} }
+function saveLogo(d){ try{ if(d) localStorage.setItem(LOGO_KEY,d); else localStorage.removeItem(LOGO_KEY); }catch(e){} }
+// Paint the header brand from config: custom logo (or the teal S tile), the CRM
+// name as the wordmark, and a small "powered by Salesly" badge beneath.
+function applyBrand(){
+  const name=(CFG.crm&&CFG.crm.trim())?CFG.crm.trim():"Salesly";
+  const logo=loadLogo();
+  const tile=document.querySelector('.brandtile');
+  if(tile){
+    if(logo){ tile.innerHTML=`<img src="${logo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">`; tile.style.background="transparent"; tile.style.boxShadow="none"; }
+    else { tile.innerHTML=`<svg width="34" height="34" viewBox="0 0 34 34"><text x="17.5" y="17.5" text-anchor="middle" dominant-baseline="central" font-family="'Bricolage Grotesque',Georgia,serif" font-size="22" font-weight="700" font-style="italic" fill="#fff">S</text></svg>`; tile.style.background="var(--teal)"; tile.style.boxShadow="0 2px 8px rgba(35,191,205,.32)"; }
+  }
+  const word=document.querySelector('.brandword');
+  if(word){
+    if(name==="Salesly"){ word.innerHTML=`<span class="s">S</span>alesly`; }
+    else { word.textContent=name; }
+  }
+  // powered-by badge (only when a custom name is set)
+  let badge=document.querySelector('.poweredby');
+  const logoWrap=document.querySelector('.brandlogo');
+  if(name!=="Salesly"){
+    if(!badge && logoWrap){ badge=document.createElement('div'); badge.className='poweredby'; logoWrap.parentNode.insertBefore(badge,logoWrap.nextSibling); }
+    if(badge) badge.innerHTML=`powered by <b>Salesly</b>`;
+  } else if(badge){ badge.remove(); }
+  // document title too
+  try{ document.title=name; }catch(e){}
+}
+// ---- First-run setup wizard (admin only) ----
+function openSetup(){
+  document.getElementById('sheetTitle').textContent="Set up your CRM";
+  const tpls=[["dental","Dental Sales"],["meddevice","Medical Device"],["homeservices","Home Services"],["generic","Generic Field Sales"],["sandbox","Start from scratch (name it yourself)"]];
+  document.getElementById('sheetBody').innerHTML=`
+    <p style="font-size:13px;color:var(--ink-soft);line-height:1.5;margin:0 0 14px;">Name your CRM and pick a starting point. You can rename or add fields any time after.</p>
+    <div class="fld"><label>CRM name</label>
+      <input type="text" id="st_name" placeholder="e.g. RoofTrack Pro" autocomplete="off" style="width:100%;"></div>
+    <div class="fld"><label>Logo <span style="color:var(--ink-faint);font-weight:400;">(optional)</span></label>
+      <div style="display:flex;align-items:center;gap:11px;">
+        <span class="brandtile" id="st_logo_prev" style="width:40px;height:40px;border-radius:11px;"></span>
+        <button class="btn btn-ghost" id="st_logo_btn" type="button" style="flex:1;">Choose image…</button>
+        <button class="btn btn-ghost" id="st_logo_clear" type="button" style="display:none;">Remove</button>
+      </div>
+      <input type="file" id="st_logo_file" accept="image/*" style="display:none;"></div>
+    <div class="fld"><label>Starting template</label>
+      <div id="st_tpls" style="display:flex;flex-direction:column;gap:8px;">
+        ${tpls.map(([k,n])=>`<button class="tplopt" data-tpl="${k}" type="button">
+          <b>${esc(n)}</b><span id="st_prev_${k}" class="tplprev"></span></button>`).join('')}
+      </div></div>
+    <div class="fld"><label>Team Sync URL <span style="color:var(--ink-faint);font-weight:400;">(optional — paste the link from your Google Sheet script)</span></label>
+      <input type="url" id="st_sync" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(GS_URL)}" autocomplete="off" style="width:100%;"></div>
+    <button class="btn btn-primary" id="st_go" style="width:100%;margin-top:6px;" disabled>Choose a template to continue</button>`;
+  let chosen="", logoData=loadLogo();
+  const prev=document.getElementById('st_logo_prev');
+  const paintPrev=()=>{ prev.innerHTML = logoData?`<img src="${logoData}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">`:`<svg width="40" height="40" viewBox="0 0 34 34"><text x="17.5" y="17.5" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-size="22" font-weight="700" font-style="italic" fill="#fff">S</text></svg>`; document.getElementById('st_logo_clear').style.display=logoData?'':'none'; };
+  paintPrev();
+  // field previews per template
+  Object.keys(FIELD_TEMPLATES).forEach(k=>{ const el=document.getElementById('st_prev_'+k); if(el) el.textContent=FIELD_TEMPLATES[k].fields.map(f=>f.label).join(" · "); });
+  document.getElementById('st_logo_btn').onclick=()=>document.getElementById('st_logo_file').click();
+  document.getElementById('st_logo_file').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(!f)return;
+    if(f.size>500000){ toast("Logo too large — pick an image under 500 KB"); return; }
+    const rd=new FileReader(); rd.onload=()=>{ logoData=rd.result; paintPrev(); }; rd.readAsDataURL(f); };
+  document.getElementById('st_logo_clear').onclick=()=>{ logoData=""; paintPrev(); };
+  const go=document.getElementById('st_go');
+  document.querySelectorAll('.tplopt').forEach(b=>{ b.onclick=()=>{
+    chosen=b.getAttribute('data-tpl');
+    document.querySelectorAll('.tplopt').forEach(x=>x.classList.toggle('on',x===b));
+    const t=FIELD_TEMPLATES[chosen];
+    const nm=document.getElementById('st_name');
+    if(!nm.value && t.crm) nm.value=t.crm;
+    go.disabled=false; go.textContent="Create my CRM";
+  };});
+  go.onclick=()=>{
+    if(!chosen)return;
+    const t=FIELD_TEMPLATES[chosen];
+    const nm=(document.getElementById('st_name').value||"").trim();
+    CFG.crm = nm || t.crm || "Salesly";
+    CFG.template = chosen;
+    CFG.fields = t.fields.map(f=>({key:f.key,label:f.label}));
+    saveCfg(); saveLogo(logoData);
+    // optional Team Sync URL entered during setup
+    const syncEl=document.getElementById('st_sync');
+    const syncUrl=syncEl?syncEl.value.trim():"";
+    if(syncUrl){ cloudSaveConfig(syncUrl); cloudInit(); setSyncBadge(); if(cloudOn){ setTimeout(()=>{ try{cloudPull().then(()=>{rebuild();render();});}catch(e){} },200); } }
+    applyBrand(); rebuild(); render(); hideSheet();
+    toast("Your CRM is ready");
+  };
+  showSheet();
+}
+// ---- robust CSV parse (handles quoted fields, commas, newlines, CRLF) ----
+function parseCSV(text){
+  const rows=[]; let row=[], cur="", q=false;
+  text=text.replace(/^\uFEFF/,"");   // strip BOM
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else { if(ch==='"') q=true;
+      else if(ch===','){ row.push(cur); cur=""; }
+      else if(ch==='\n'){ row.push(cur); rows.push(row); row=[]; cur=""; }
+      else if(ch==='\r'){ /* skip */ }
+      else cur+=ch; } }
+  if(cur.length||row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r=>r.length>1||(r.length===1&&r[0].trim()!==""));
+}
+// Guess which CSV column feeds each Salesly field, by header name.
+function autoMap(headers){
+  const norm=h=>String(h||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const want={
+    name:["name","practicename","business","company","account","office","location","client"],
+    addr:["addr","address","street","address1","streetaddress"],
+    city:["city","town"],
+    state:["state","st","province","region"],
+    zip:["zip","zipcode","postal","postalcode","postcode"],
+    lat:["lat","latitude"],
+    lng:["lng","lon","long","longitude"]
+  };
+  const map={}; const used={};
+  Object.keys(want).forEach(f=>{
+    for(let i=0;i<headers.length;i++){ if(used[i])continue; const h=norm(headers[i]);
+      if(want[f].some(w=>h===w||h.indexOf(w)>=0)){ map[f]=i; used[i]=true; break; } }
+  });
+  return map;
+}
+let _imRows=null, _imHead=null, _imBuilt=null;
+function openImport(){
+  if(!isAdmin()){ toast("Only an admin can import"); return; }
+  document.getElementById('sheetTitle').textContent="Import records (CSV)";
+  document.getElementById('sheetBody').innerHTML=`
+    <p style="font-size:13px;color:var(--ink-soft);line-height:1.5;margin:0 0 13px;">Upload a geocoded CSV (with latitude &amp; longitude). New records are <b>added</b> to your team's data — existing records and their visit history are never touched.</p>
+    <button class="btn btn-primary" id="im_pick" style="width:100%;">Choose CSV file…</button>
+    <input type="file" id="im_file" accept=".csv,text/csv" style="display:none;">
+    <div id="im_stage"></div>`;
+  document.getElementById('im_pick').onclick=()=>document.getElementById('im_file').click();
+  document.getElementById('im_file').onchange=e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{ try{ importStageMap(parseCSV(rd.result)); }catch(err){ toast("Couldn't read that CSV"); } };
+    rd.onerror=()=>toast("Couldn't read that file");
+    rd.readAsText(f);
+  };
+  showSheet();
+}
+function importStageMap(rows){
+  if(!rows.length){ toast("That file looks empty"); return; }
+  _imHead=rows[0]; _imRows=rows.slice(1);
+  if(!_imRows.length){ toast("No data rows found"); return; }
+  const map=autoMap(_imHead);
+  const fieldDefs=[
+    ["name","Name *",true],["addr","Address",false],["city","City",false],
+    ["state","State",false],["zip","ZIP",false],["lat","Latitude *",true],["lng","Longitude *",true]
+  ];
+  (CFG.fields||[]).forEach(f=>fieldDefs.push([f.key, fieldLabel(f.key), false]));
+  const opt=(sel)=>_imHead.map((h,i)=>`<option value="${i}"${sel===i?' selected':''}>${esc(h||('Column '+(i+1)))}</option>`).join('');
+  const rowsHtml=fieldDefs.map(([key,label,req])=>`
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
+      <span style="flex:0 0 42%;font-size:12.5px;font-weight:600;color:${req?'var(--ink)':'var(--ink-soft)'};">${esc(label)}</span>
+      <select class="im_map" data-field="${key}" style="flex:1;font-size:12.5px;padding:7px 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);">
+        <option value="">— skip —</option>${opt(map[key]!=null?map[key]:-1)}
+      </select>
+    </div>`).join('');
+  document.getElementById('im_stage').innerHTML=`
+    <div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--line);">
+      <div style="font-size:12px;color:var(--ink-faint);margin-bottom:11px;">Found <b>${_imRows.length.toLocaleString()}</b> rows. Match your columns to Salesly fields — we guessed where we could.</div>
+      ${rowsHtml}
+      <button class="btn btn-primary" id="im_go" style="width:100%;margin-top:8px;">Preview import</button>
+    </div>`;
+  document.getElementById('im_go').onclick=importPreview;
+}
+function readImportMap(){
+  const map={}; document.querySelectorAll('.im_map').forEach(s=>{ const v=s.value; if(v!=="") map[s.getAttribute('data-field')]=parseInt(v,10); });
+  return map;
+}
+function importPreview(){
+  const map=readImportMap();
+  if(map.name==null||map.lat==null||map.lng==null){ toast("Name, Latitude and Longitude are required"); return; }
+  const seen={}; DB.forEach(o=>{ seen[(String(o.name||"")+"|"+String(o.addr||"")+"|"+String(o.city||"")).toLowerCase()]=true; });
+  let add=0, dupe=0, bad=0; const preview=[]; const built=[];
+  _imRows.forEach(r=>{
+    const get=f=>map[f]!=null?String(r[map[f]]==null?"":r[map[f]]).trim():"";
+    const name=get('name'); const lat=parseFloat(get('lat')), lng=parseFloat(get('lng'));
+    if(!name||isNaN(lat)||isNaN(lng)){ bad++; return; }
+    const addr=get('addr'), city=get('city');
+    const key=(name+"|"+addr+"|"+city).toLowerCase();
+    if(seen[key]){ dupe++; return; }
+    seen[key]=true;
+    const rec={name,addr,city,state:get('state'),zip:get('zip'),lat,lng};
+    (CFG.fields||[]).forEach(f=>{ if(map[f.key]!=null) rec[f.key]=get(f.key); });
+    built.push(rec); add++;
+    if(preview.length<5) preview.push(name+(city?" — "+city:""));
+  });
+  _imBuilt=built;
+  document.getElementById('im_stage').innerHTML=`
+    <div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--line);">
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <div style="flex:1;text-align:center;background:var(--green-wash);border-radius:10px;padding:11px;"><div style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--green);">${add.toLocaleString()}</div><div style="font-size:11px;color:var(--ink-soft);">to add</div></div>
+        <div style="flex:1;text-align:center;background:var(--surface-2);border-radius:10px;padding:11px;"><div style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--ink-faint);">${dupe.toLocaleString()}</div><div style="font-size:11px;color:var(--ink-soft);">already there</div></div>
+        <div style="flex:1;text-align:center;background:${bad?'var(--danger-wash)':'var(--surface-2)'};border-radius:10px;padding:11px;"><div style="font-family:var(--mono);font-size:20px;font-weight:700;color:${bad?'var(--danger)':'var(--ink-faint)'};">${bad.toLocaleString()}</div><div style="font-size:11px;color:var(--ink-soft);">skipped</div></div>
+      </div>
+      ${preview.length?`<div style="font-size:12px;color:var(--ink-soft);margin-bottom:4px;">Sample:</div><div style="font-size:12.5px;color:var(--ink);line-height:1.7;margin-bottom:12px;">${preview.map(esc).join("<br>")}${add>5?'<br>…and '+(add-5).toLocaleString()+' more':''}</div>`:''}
+      ${bad?`<div style="font-size:11.5px;color:var(--ink-faint);margin-bottom:12px;">Skipped rows were missing a name or valid latitude/longitude.</div>`:''}
+      ${add?`<button class="btn btn-primary" id="im_confirm" style="width:100%;">Add ${add.toLocaleString()} records</button>`:`<div style="font-size:13px;color:var(--ink-soft);text-align:center;padding:8px;">Nothing new to add.</div>`}
+      <button class="btn btn-ghost" id="im_back" style="width:100%;margin-top:8px;">Back to mapping</button>
+    </div>`;
+  const cf=document.getElementById('im_confirm'); if(cf) cf.onclick=importCommit;
+  document.getElementById('im_back').onclick=()=>importStageMap([_imHead].concat(_imRows));
+}
+function importCommit(){
+  if(!_imBuilt||!_imBuilt.length){ toast("Nothing to add"); return; }
+  pushUndo("import "+_imBuilt.length+" records");
+  const stamp=meName();
+  _imBuilt.forEach(rec=>{
+    rec.id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    rec.visited=false; rec.active=true; rec.addedBy=stamp; rec.visits=[];
+    store.add.push(rec);
+  });
+  save(true); rebuild(); render(); hideSheet();
+  const n=_imBuilt.length; _imBuilt=null; _imRows=null;
+  toast("Added "+n.toLocaleString()+" records",true);
+  if(cloudOn){ setTimeout(()=>{ try{cloudPush(true);}catch(e){} },300); }
+}
+// ---- Customize fields (rename / add / remove custom fields) ----
+function openFields(){
+  if(!isAdmin()){ toast("Only an admin can customize fields"); return; }
+  document.getElementById('sheetTitle').textContent="Customize fields";
+  const rows=(CFG.fields||[]).map(f=>`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <input type="text" class="fld_label" data-key="${f.key}" value="${esc(f.label)}" placeholder="Field name" style="flex:1;font-size:13px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;">
+      <button class="fld_del" data-key="${f.key}" style="background:var(--danger-wash);color:var(--danger);border:none;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:600;cursor:pointer;">Remove</button>
+    </div>`).join('');
+  document.getElementById('sheetBody').innerHTML=`
+    <p style="font-size:13px;color:var(--ink-soft);line-height:1.5;margin:0 0 13px;">These are the custom fields on each record (besides name &amp; location). Rename them for your industry, or add your own. Core location fields are always present.</p>
+    <div id="fld_list">${rows||'<div style="font-size:13px;color:var(--ink-faint);margin-bottom:10px;">No custom fields yet.</div>'}</div>
+    <button class="btn btn-ghost" id="fld_add" style="width:100%;margin-bottom:8px;">+ Add a field</button>
+    <button class="btn btn-primary" id="fld_save" style="width:100%;">Save fields</button>`;
+  document.getElementById('fld_add').onclick=()=>{ syncFieldEdits(); if((CFG.fields||[]).length>=6){ toast("6 fields max for now"); return; } CFG.fields.push({key:nextFieldKey(),label:""}); openFields(); };
+  document.querySelectorAll('.fld_del').forEach(b=>b.onclick=()=>{ syncFieldEdits(); const k=b.getAttribute('data-key'); CFG.fields=CFG.fields.filter(f=>f.key!==k); openFields(); });
+  document.getElementById('fld_save').onclick=()=>{ syncFieldEdits(); CFG.fields=(CFG.fields||[]).filter(f=>String(f.label||"").trim()!==""); saveCfg(); rebuild(); render(); hideSheet(); toast("Fields saved"); };
+  showSheet();
+}
+function syncFieldEdits(){
+  document.querySelectorAll('.fld_label').forEach(inp=>{ const k=inp.getAttribute('data-key'); const f=(CFG.fields||[]).find(x=>x.key===k); if(f) f.label=inp.value; });
+}
+
+/* ---------- reps / users ----------
+   Attribution, not authentication. The rep list is shared (kept in sync via the
+   Sheet); "who am I" is chosen once per device and remembered locally. Every
+   visit logged and office added is stamped with the current rep's name so you can
+   see who did what and filter to "Mine". Roles: "admin" can manage the rep list;
+   everyone can add/edit/visit. Territory (e.g. a US state) is an optional default
+   filter that becomes useful when offices span multiple states.                */
+const REPS_KEY="salesly_reps";   // rep registry
+const ME_KEY="salesly_me";       // which rep THIS device is, chosen once
+const DEFAULT_REPS=[
+  {id:"ryan", name:"Ryan", role:"admin", territory:"Illinois"},
+  {id:"jason", name:"Jason", role:"rep", territory:"Illinois"}
+];
+let REPS=[];        // the live registry
+let ME=null;        // {id,name,role,territory} for this device, or null until chosen
+function loadReps(){
+  try{const r=JSON.parse(localStorage.getItem(REPS_KEY)||"null"); REPS=Array.isArray(r)&&r.length?r:DEFAULT_REPS.slice();}
+  catch(e){ REPS=DEFAULT_REPS.slice(); }
+}
+function saveReps(){ try{localStorage.setItem(REPS_KEY,JSON.stringify(REPS));}catch(e){} }
+function repById(id){ return REPS.find(r=>r.id===id)||null; }
+function repByName(n){ if(!n)return null; n=String(n).toLowerCase().trim(); return REPS.find(r=>String((r&&r.name)||"").toLowerCase()===n)||null; }
+function loadMe(){
+  try{const id=localStorage.getItem(ME_KEY); ME=id?repById(id):null;}catch(e){ME=null;}
+  if(ME && !repById(ME.id)) ME=null;
+}
+function setMe(id){ const r=repById(id); if(!r)return; ME=r; try{localStorage.setItem(ME_KEY,id);}catch(e){} }
+function isAdmin(){ return !!(ME&&ME.role==="admin"); }
+function meName(){ return ME?String(ME.name||"").replace(/\s+/g," ").trim():""; }
+function repTerritory(){ return ME?(ME.territory||""):""; }
+
+/* ---------- shared cloud sync (Google Sheets via Apps Script) ----------
+   Paste your Apps Script web-app URL in Settings ▸ Team Sync to turn on
+   shared, everyone-sees-the-same-data mode. Blank = local-only.
+   The whole team's store JSON lives in one cell of a Google Sheet, read
+   and written through the Apps Script web app. There is no realtime push,
+   so we poll every POLL_MS for teammates' changes.                        */
+const GS_CFG_KEY="salesly_gs";
+let GS_URL="";
+try{const c=JSON.parse(localStorage.getItem(GS_CFG_KEY)||"{}");GS_URL=c.url||"";}catch(e){}
+let cloudOn=false, lastSyncJSON="", pollTimer=null, pulling=false, pushing=false, lastRawRows=0, lastSyncAt=0, watchdog=null;
+const POLL_MS=15000;
+
+function cloudInit(){
+  cloudOn=!!GS_URL;
+  try{setSyncBadge();}catch(e){}
+}
+
+/* Row-per-office Sheet format. The Sheet holds ONE ROW per office the team
+   has touched (visited / edited / added), so it's human-editable like a normal
+   spreadsheet. Column order must match SHEET_COLS. The app converts between
+   these rows and the internal `store` {over, add, del}. A row whose "visited"
+   cell is the word DELETED (or whose name is blank) marks a removed seed office. */
+const SHEET_COLS=["id","name","addr","city","state","zip","lat","lng","phone","email","c1","c2","c3","c4","c5","c6","visited","notes","visits"];
+const CUSTOM_KEYS=["c1","c2","c3","c4","c5","c6"];
+
+// Build the array-of-rows the Sheet should contain from the current store.
+function visitedCell(o){ // compound: "Yes" / "INACTIVE" / "Yes;INACTIVE" / ""
+  const parts=[]; if(o.visited)parts.push("Yes"); if(o.active===false)parts.push("INACTIVE");
+  return parts.join(";");
+}
+function storeToRows(){
+  const rows=[];
+  const base=o=>{ const r={state:o.state||""}; CUSTOM_KEYS.forEach(k=>r[k]=o[k]||""); return r; };
+  // edited seed offices
+  Object.keys(store.over||{}).forEach(idx=>{
+    const o=store.over[idx]||{}; const id="s"+idx;
+    rows.push(Object.assign({id,name:o.name||"",addr:o.addr||"",city:o.city||"",zip:o.zip||"",lat:o.lat||"",lng:o.lng||"",
+      phone:o.phone||"",email:o.email||"",
+      visited:visitedCell(o),notes:o.notes||"",visits:visitsToString(parseVisits(o.visits))}, base(o)));
+  });
+  // deleted seed offices
+  (store.del||[]).forEach(idx=>{ rows.push(Object.assign({id:"s"+idx,name:"",visited:"DELETED",addr:"",city:"",zip:"",lat:"",lng:"",phone:"",email:"",notes:"",visits:""}, base({}))); });
+  // newly added offices
+  (store.add||[]).forEach(a=>{
+    rows.push(Object.assign({id:a.id||("c"+Math.random().toString(36).slice(2)),name:a.name||"",addr:a.addr||"",city:a.city||"",zip:a.zip||"",
+      lat:a.lat||"",lng:a.lng||"",phone:a.phone||"",email:a.email||"",
+      visited:visitedCell(a),notes:a.notes||"",visits:visitsToString(parseVisits(a.visits))}, base(a)));
+  });
+  return rows;
+}
+// Rebuild the store object from rows read out of the Sheet.
+function rowsToStore(rows){
+  const ns={over:{},add:[],del:[]};
+  const seenAddId={}, seenAddKey={};
+  const customOf=r=>{ const o={}; CUSTOM_KEYS.forEach(k=>{ if(r[k]!=null&&r[k]!=="") o[k]=r[k]; }); return o; };
+  const hasCustom=r=>CUSTOM_KEYS.some(k=>r[k]&&String(r[k]).trim());
+  (rows||[]).forEach(r=>{
+    const id=(r.id||"").trim(); if(!id) return;
+    const visited=String(r.visited||"").trim().toLowerCase();
+    if(id[0]==="s"){
+      const idx=parseInt(id.slice(1),10); if(isNaN(idx)) return;
+      if(visited==="deleted"){ if(ns.del.indexOf(idx)<0)ns.del.push(idx); return; }
+      // A blank row is "no override" and ignored — a partial Sheet read can never
+      // delete the base list this way. (Original data-wipe guard, kept.)
+      if(!r.name&&!r.notes&&!hasCustom(r)&&!r.phone&&!r.email&&!(r.visits&&String(r.visits).trim())&&visited.indexOf("inactive")<0) return;
+      ns.over[idx]=Object.assign({name:r.name||"",addr:r.addr||"",city:r.city||"",state:r.state||"",zip:r.zip||"",lat:r.lat||"",lng:r.lng||"",
+        phone:r.phone||"",email:r.email||"",
+        visited:(visited.indexOf("yes")>=0||visited.indexOf("true")>=0||visited==="1"),active:(visited.indexOf("inactive")<0),notes:r.notes||"",visits:r.visits||""}, customOf(r));
+    } else {
+      if(visited==="deleted") return;
+      if(seenAddId[id]) return;
+      const key=((r.name||"")+"|"+(r.addr||"")+"|"+(r.city||"")).toLowerCase().replace(/\s+/g," ").trim();
+      if(key!=="||"&&seenAddKey[key]) return;
+      seenAddId[id]=1; if(key!=="||")seenAddKey[key]=1;
+      ns.add.push(Object.assign({id,name:r.name||"",addr:r.addr||"",city:r.city||"",state:r.state||"",zip:r.zip||"",lat:r.lat||"",lng:r.lng||"",
+        phone:r.phone||"",email:r.email||"",
+        visited:(visited.indexOf("yes")>=0||visited.indexOf("true")>=0||visited==="1"),active:(visited.indexOf("inactive")<0),notes:r.notes||"",visits:r.visits||"",seed:false}, customOf(r)));
+    }
+  });
+  return ns;
+}
+
+// Read the Sheet (Apps Script returns {cols:[...], rows:[[...]]}) and adopt it.
+async function cloudPull(){
+  if(!cloudOn||pulling||pushing) return false;   // never read while a write is in flight
+  pulling=true;
+  let changed=false, emptySheet=false;
+  try{
+    const res=await fetch(GS_URL+(GS_URL.indexOf("?")<0?"?":"&")+"t="+Date.now(),{method:"GET"});
+    if(!res.ok) throw new Error("http "+res.status);
+    const text=await res.text();
+    const doc=text&&text.trim()?JSON.parse(text):null;
+    if(doc&&doc.cols&&Array.isArray(doc.rows)){
+      const cols=doc.cols.map(c=>String(c).trim());
+      const objs=doc.rows.map(arr=>{const o={};cols.forEach((c,i)=>o[c]=arr[i]==null?"":arr[i]);return o;});
+      lastRawRows=objs.length;
+      // Adopt the team's field config (labels + CRM name) so every rep sees the
+      // same fields the admin set up. A non-admin always adopts; an admin keeps
+      // their own config (they're the one who edits it) but adopts if they have
+      // none yet. This is how "Roof Type" reaches everyone's screen.
+      if(doc.cfg && Array.isArray(doc.cfg.fields) && doc.cfg.fields.length){
+        const mineEmpty=!(CFG.fields&&CFG.fields.length);
+        if(!isAdmin() || mineEmpty){
+          CFG={crm:doc.cfg.crm||CFG.crm||"Salesly", template:doc.cfg.template||CFG.template||"", fields:doc.cfg.fields.map(f=>({key:String(f.key),label:String(f.label||"")}))};
+          saveCfg(); applyBrand();
+        }
+      }
+      const ns=rowsToStore(objs);
+      const js=JSON.stringify(ns);
+      lastSyncAt=Date.now();
+      // The SHEET is the source of truth for shared data. A pull simply adopts
+      // what the Sheet says (merged on top of the base SEED list in rebuild()).
+      // We do NOT auto-push back — the app only writes when YOU add/edit/delete
+      // in the app. This is what makes hand-edits in the spreadsheet safe.
+      const seedN=SEED.length;
+      if(seedN>0 && js!==lastSyncJSON){
+        store=ns; lastSyncJSON=JSON.stringify(store);
+        try{localStorage.setItem(SK,JSON.stringify(store));}catch(e){}
+        changed=true;
+      }
+    } else {
+      emptySheet=true;   // no data rows yet — do NOT auto-seed; wait for a real edit
+    }
+  }catch(e){}
+  finally{ pulling=false; }   // ALWAYS release the lock, even on error
+  return changed;
+}
+// Write to the Sheet by MERGING: read what's there, union it with our local
+// diffs (ours wins on the same id), then write the union. A push can therefore
+// never erase a teammate's edits — which was the real "wipe".
+async function cloudPush(silent){
+  if(!cloudOn||pushing) return;
+  pushing=true;
+  const prevSync=lastSyncJSON;
+  try{
+    // 1. Read the current Sheet so we don't clobber anyone.
+    let remoteStore={over:{},add:[],del:[]};
+    try{
+      const res=await fetch(GS_URL+(GS_URL.indexOf("?")<0?"?":"&")+"t="+Date.now(),{method:"GET"});
+      if(res.ok){
+        const text=await res.text();
+        const doc=text&&text.trim()?JSON.parse(text):null;
+        if(doc&&doc.cols&&Array.isArray(doc.rows)){
+          const cols=doc.cols.map(c=>String(c).trim());
+          const objs=doc.rows.map(arr=>{const o={};cols.forEach((c,i)=>o[c]=arr[i]==null?"":arr[i]);return o;});
+          remoteStore=rowsToStore(objs);
+        }
+      }
+    }catch(e){ /* if read fails, fall back to writing our own (still safe: we never delete base offices) */ }
+
+    // 2. MERGE remote + local at the FIELD/VISIT level so concurrent edits to the
+    //    SAME office never lose data. For an office both sides touched, we union the
+    //    visit lists (by date, keeping the richer entry) and keep non-empty field
+    //    values, rather than letting one side's whole record overwrite the other's.
+    const mergeOffice=(remote,local)=>{
+      if(!remote) return local; if(!local) return remote;
+      const out=Object.assign({},remote,local);   // local wins for scalar fields it set
+      // but don't let a blank local field erase a populated remote one
+      ["name","addr","city","state","zip","lat","lng","phone","email","c1","c2","c3","c4","c5","c6","notes","addedBy"].forEach(k=>{
+        if((local[k]==null||local[k]==="") && remote[k]!=null && remote[k]!=="") out[k]=remote[k];
+      });
+      // UNION visits by date — both reps' visits survive; richer (more filled) wins per date
+      const byDate={};
+      const take=v=>{ const d=(v&&v.date)?normDate(v.date):""; if(!d)return;
+        const cur=byDate[d];
+        if(!cur){ byDate[d]={date:d,color:v.color||"",note:v.note||"",rep:v.rep||""}; return; }
+        // keep the most-informative value for each sub-field
+        if(!cur.color&&v.color)cur.color=v.color;
+        if(!cur.note&&v.note)cur.note=v.note;
+        if(!cur.rep&&v.rep)cur.rep=v.rep;
+      };
+      parseVisits(remote.visits).forEach(take);
+      parseVisits(local.visits).forEach(take);
+      out.visits=Object.values(byDate).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+      // visited/active: OR the visited flag, and inactive sticks if either side set it off
+      out.visited=!!(remote.visited||local.visited);
+      out.active=(remote.active===false||local.active===false)?false:true;
+      return out;
+    };
+    const merged={over:{}, add:[], del:Array.from(new Set([].concat(remoteStore.del||[],store.del||[])))};
+    // union the edited-seed maps office-by-office
+    const allOverIdx=new Set([].concat(Object.keys(remoteStore.over||{}),Object.keys(store.over||{})));
+    allOverIdx.forEach(idx=>{ merged.over[idx]=mergeOffice((remoteStore.over||{})[idx],(store.over||{})[idx]); });
+    // merge adds by id with the SAME office-level union, then de-dupe by name+addr+city
+    const addById={}; (remoteStore.add||[]).forEach(a=>{if(a.id)addById[a.id]=a;});
+    (store.add||[]).forEach(a=>{ if(!a.id)return; addById[a.id]=addById[a.id]?mergeOffice(addById[a.id],a):a; });
+    const seenKey={};
+    Object.keys(addById).forEach(id=>{
+      const a=addById[id];
+      const key=((a.name||"")+"|"+(a.addr||"")+"|"+(a.city||"")).toLowerCase().replace(/\s+/g," ").trim();
+      if(key!=="||"&&seenKey[key]) return; if(key!=="||")seenKey[key]=1;
+      merged.add.push(a);
+    });
+    // a base office that's been re-edited shouldn't also remain "deleted"
+    merged.del=merged.del.filter(idx=>!merged.over[idx]);
+
+    // 3. Adopt the merge locally and write it as the new Sheet truth.
+    store=merged;
+    try{localStorage.setItem(SK,JSON.stringify(store));}catch(e){}
+    const rows=storeToRows();
+    const payload={cols:SHEET_COLS,rows:rows.map(r=>SHEET_COLS.map(c=>r[c]==null?"":r[c])),
+      cfg:{crm:CFG.crm||"",template:CFG.template||"",fields:(CFG.fields||[]).map(f=>({key:f.key,label:f.label}))}};
+    lastSyncJSON=JSON.stringify(store);   // mark as ours so the next poll won't re-trigger
+    const res=await fetch(GS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    if(!res.ok) throw new Error("http "+res.status);
+    lastSyncAt=Date.now();
+    rebuild();
+    if(!silent) toast("Synced to team");
+  }catch(e){ lastSyncJSON=prevSync; if(!silent) toast("⚠️ Sync failed — saved on device"); }
+  finally{ pushing=false; }
+}
+// Poll for teammates' (or hand-) edits; adopt and re-render on change.
+function cloudSubscribe(){
+  if(!cloudOn) return;
+  if(!pollTimer){
+    pollTimer=setInterval(async ()=>{
+      if(document.hidden||pushing||pulling) return;
+      try{
+        const changed=await cloudPull();
+        if(changed){ rebuild(); render(); toast("Updated from the Sheet"); }
+      }catch(e){}
+      setSyncBadge();
+    },POLL_MS);
+  }
+  // Watchdog: if the poll ever dies (network blip, suspended timer) or hasn't
+  // synced in a while, clear stuck locks and bring it back — no user action.
+  if(!watchdog){
+    watchdog=setInterval(async ()=>{
+      if(!cloudOn||document.hidden) return;
+      const stale=lastSyncAt && (Date.now()-lastSyncAt > POLL_MS*3);
+      if(!pollTimer || stale){
+        pulling=false; pushing=false;
+        if(!pollTimer) cloudSubscribe();
+        try{ const changed=await cloudPull(); if(changed){ rebuild(); render(); } }catch(e){}
+        setSyncBadge();
+      }
+    },POLL_MS*2);
+  }
+}
+function cloudUnsubscribe(){
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+  if(watchdog){clearInterval(watchdog);watchdog=null;}
+}
+// If the Sheet contained more rows than the deduped store needs, the Sheet has
+// duplicates — rewrite it once with the clean set so it self-heals.
+async function cloudHeal(){
+  // DISABLED. This used to compare Sheet row count vs local diff count and
+  // force-overwrite the Sheet — but because the Sheet stores only diffs (not the
+  // 5,292 base offices), that comparison was meaningless and would push a small
+  // local store over everyone else's edits, presenting as a "wipe". Dedup of
+  // rows is handled safely on read in rowsToStore(). Intentionally a no-op.
+  return;
+}
+function cloudSaveConfig(url){
+  GS_URL=(url||"").trim();
+  try{localStorage.setItem(GS_CFG_KEY,JSON.stringify({url:GS_URL}));}catch(e){}
+}
+
+let SEED=[], DB=[], state={tab:"city",filter:"all",q:"",openCity:null,view:"list",dFrom:"",dTo:"",expand:"",repFilter:"",
+  gVisit:"",        // "" | "visited" | "unvisited" | "mine"  (stackable group)
+  gStatus:"",       // "" | "active" | "inactive"            (stackable group)
+  gHeat:[],         // subset of ["green","yellow","red"] — OR within the group
+  openGroups:[],    // which icon panels are expanded: subset of ["visit","status","heat"]
+  showMore:false};  // secondary-filter drawer open?
+let mapObj=null, clusterLayer=null, mapBuilt=false;
+let userPos=null, userMarker=null, nearbyMode=false;
+const NEARBY_N=25;
+// --- driving / follow-me state ---
+let followMode=false;        // map tracks GPS and stays centered at a tight zoom
+let watchId=null;            // navigator.geolocation.watchPosition id
+let userMovedMap=false;      // set when the user manually pans/zooms (pauses auto-recenter briefly)
+const FOLLOW_RADIUS_MI=0.5;  // show records within ~half a mile while driving
+const FOLLOW_ZOOM=15;        // ~half-mile view; stable, never auto-refit in follow mode
+let store={over:{},add:[],del:[]};   // over: keyed edits/notes on seed; add: new offices; del: removed seed indices
+let undoStack=[];
+
+/* ---------- persistence ---------- */
+function load(){ try{const r=localStorage.getItem(SK); if(r)store=JSON.parse(r);}catch(e){} if(!store.over)store.over={}; if(!store.add)store.add=[]; if(!store.del)store.del=[]; }
+function save(silent){ try{localStorage.setItem(SK,JSON.stringify(store));}catch(e){toast("⚠️ Save failed (storage full?)");return;} if(cloudOn){cloudPush(true).then(()=>{try{setSyncBadge();}catch(e){}});} if(!silent)toast(cloudOn?"Saved & syncing":"Saved");}
+function pushUndo(label){ undoStack.push({snap:JSON.stringify(store),label}); if(undoStack.length>40)undoStack.shift(); }
+function doUndo(){ if(!undoStack.length){toast("Nothing to undo");return;} const u=undoStack.pop(); let snap=null; try{ snap=JSON.parse(u.snap); }catch(e){} if(!snap||typeof snap!=="object"){ toast("Couldn't undo (snapshot unreadable)"); return; } store=snap; if(!store.over)store.over={}; if(!store.add)store.add=[]; if(!store.del)store.del=[]; save(true); rebuild(); render(); toast("Reverted: "+u.label); }
+
+/* ---------- decompress seed ---------- */
+// Pure-JS gzip/DEFLATE inflate (tiny-inflate by Joergen Ibsen / Devon Govett,
+// public domain / MIT). Guarantees the office list loads even if the browser's
+// DecompressionStream hangs or is unavailable. Returns a Uint8Array.
+function tinyInflate(source){
+  var TINF_OK=0,TINF_DATA_ERROR=-3;
+  function Tree(){this.table=new Uint16Array(16);this.trans=new Uint16Array(288);}
+  function Data(source,dest){this.s=source;this.i=0;this.t=0;this.bitcount=0;this.dest=dest;this.destLen=0;this.ltree=new Tree();this.dtree=new Tree();}
+  var sltree=new Tree(),sdtree=new Tree();
+  var length_bits=new Uint8Array(30),length_base=new Uint16Array(30);
+  var dist_bits=new Uint8Array(30),dist_base=new Uint16Array(30);
+  var clcidx=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);
+  var code_tree=new Tree(),lengths=new Uint8Array(288+32);
+  function tinf_build_bits_base(bits,base,delta,first){var i,sum;for(i=0;i<delta;++i)bits[i]=0;for(i=0;i<30-delta;++i)bits[i+delta]=i/delta|0;for(sum=first,i=0;i<30;++i){base[i]=sum;sum+=1<<bits[i];}}
+  function tinf_build_fixed_trees(lt,dt){var i;for(i=0;i<7;++i)lt.table[i]=0;lt.table[7]=24;lt.table[8]=152;lt.table[9]=112;for(i=0;i<24;++i)lt.trans[i]=256+i;for(i=0;i<144;++i)lt.trans[24+i]=i;for(i=0;i<8;++i)lt.trans[24+144+i]=280+i;for(i=0;i<112;++i)lt.trans[24+144+8+i]=144+i;for(i=0;i<5;++i)dt.table[i]=0;dt.table[5]=32;for(i=0;i<32;++i)dt.trans[i]=i;}
+  var offs=new Uint16Array(16);
+  function tinf_build_tree(t,lengths,off,num){var i,sum;for(i=0;i<16;++i)t.table[i]=0;for(i=0;i<num;++i)t.table[lengths[off+i]]++;t.table[0]=0;for(sum=0,i=0;i<16;++i){offs[i]=sum;sum+=t.table[i];}for(i=0;i<num;++i)if(lengths[off+i])t.trans[offs[lengths[off+i]]++]=i;}
+  function tinf_getbit(d){if(!d.bitcount--){d.t=d.s[d.i++];d.bitcount=7;}var bit=d.t&1;d.t>>>=1;return bit;}
+  function tinf_read_bits(d,num,base){if(!num)return base;while(d.bitcount<24){d.t|=d.s[d.i++]<<d.bitcount;d.bitcount+=8;}var val=d.t&(0xffff>>>(16-num));d.t>>>=num;d.bitcount-=num;return val+base;}
+  function tinf_decode_symbol(d,t){while(d.bitcount<24){d.t|=d.s[d.i++]<<d.bitcount;d.bitcount+=8;}var sum=0,cur=0,len=0,tag=d.t;do{cur=2*cur+(tag&1);tag>>>=1;++len;sum+=t.table[len];cur-=t.table[len];}while(cur>=0);d.t=tag;d.bitcount-=len;return t.trans[sum+cur];}
+  function tinf_decode_trees(d,lt,dt){var hlit,hdist,hclen,i,num,length;hlit=tinf_read_bits(d,5,257);hdist=tinf_read_bits(d,5,1);hclen=tinf_read_bits(d,4,4);for(i=0;i<19;++i)lengths[i]=0;for(i=0;i<hclen;++i){var clen=tinf_read_bits(d,3,0);lengths[clcidx[i]]=clen;}tinf_build_tree(code_tree,lengths,0,19);for(num=0;num<hlit+hdist;){var sym=tinf_decode_symbol(d,code_tree);switch(sym){case 16:var prev=lengths[num-1];for(length=tinf_read_bits(d,2,3);length;--length)lengths[num++]=prev;break;case 17:for(length=tinf_read_bits(d,3,3);length;--length)lengths[num++]=0;break;case 18:for(length=tinf_read_bits(d,7,11);length;--length)lengths[num++]=0;break;default:lengths[num++]=sym;break;}}tinf_build_tree(lt,lengths,0,hlit);tinf_build_tree(dt,lengths,hlit,hdist);}
+  function tinf_inflate_block_data(d,lt,dt){for(;;){var sym=tinf_decode_symbol(d,lt);if(sym===256)return TINF_OK;if(sym<256){d.dest[d.destLen++]=sym;}else{var length,dist,offs2,i;sym-=257;length=tinf_read_bits(d,length_bits[sym],length_base[sym]);dist=tinf_decode_symbol(d,dt);offs2=d.destLen-tinf_read_bits(d,dist_bits[dist],dist_base[dist]);for(i=offs2;i<offs2+length;++i)d.dest[d.destLen++]=d.dest[i];}}}
+  function tinf_inflate_uncompressed_block(d){var length,invlength,i;while(d.bitcount>8){d.i--;d.bitcount-=8;}length=d.s[d.i+1];length=256*length+d.s[d.i];invlength=d.s[d.i+3];invlength=256*invlength+d.s[d.i+2];if(length!==(~invlength&0x0000ffff))return TINF_DATA_ERROR;d.i+=4;for(i=length;i;--i)d.dest[d.destLen++]=d.s[d.i++];d.bitcount=0;return TINF_OK;}
+  tinf_build_bits_base(length_bits,length_base,4,3);tinf_build_bits_base(dist_bits,dist_base,2,1);
+  length_bits[28]=0;length_base[28]=258;
+  tinf_build_fixed_trees(sltree,sdtree);
+  // grow dest dynamically
+  var dest=new Uint8Array(1<<20);
+  function ensure(d,extra){if(d.destLen+extra>d.dest.length){var n=new Uint8Array(Math.max(d.dest.length*2,d.destLen+extra));n.set(d.dest);d.dest=n;}}
+  var d=new Data(source,dest),bfinal,btype,res;
+  do{
+    ensure(d,1<<16);
+    bfinal=tinf_getbit(d);btype=tinf_read_bits(d,2,0);
+    if(btype===0)res=tinf_inflate_uncompressed_block(d);
+    else if(btype===1)res=tinf_inflate_block_data(d,sltree,sdtree);
+    else if(btype===2){tinf_decode_trees(d,d.ltree,d.dtree);res=tinf_inflate_block_data(d,d.ltree,d.dtree);}
+    else return null;
+    if(res!==TINF_OK)return null;
+  }while(!bfinal);
+  return d.dest.subarray(0,d.destLen);
+}
+function inflateGzipToString(bin){
+  // strip 10-byte gzip header (+ optional extra fields) then inflate the DEFLATE body
+  var i=10;
+  var flg=bin[3];
+  if(flg&4){var xlen=bin[i]|(bin[i+1]<<8);i+=2+xlen;}     // FEXTRA
+  if(flg&8){while(bin[i]!==0)i++;i++;}                     // FNAME
+  if(flg&16){while(bin[i]!==0)i++;i++;}                    // FCOMMENT
+  if(flg&2)i+=2;                                           // FHCRC
+  var out=tinyInflate(bin.subarray(i));
+  if(!out) throw new Error("inflate failed");
+  // bytes -> string (UTF-8)
+  if(typeof TextDecoder!=="undefined") return new TextDecoder("utf-8").decode(out);
+  var s="";for(var k=0;k<out.length;k++)s+=String.fromCharCode(out[k]);
+  return decodeURIComponent(escape(s));
+}
+async function decompressSeed(){
+  if(!SEED_B64) return [];   // Salesly ships blank — no baked-in records is normal, not an error
+  const bin=Uint8Array.from(atob(SEED_B64),c=>c.charCodeAt(0));
+  // Pure-JS inflate FIRST (synchronous, ~0.1–0.3s, reliable on all browsers).
+  try{
+    return JSON.parse(inflateGzipToString(bin));
+  }catch(e){
+    // Native DecompressionStream only as fallback, and RACED against a timeout so
+    // a known iOS-Safari hang can never freeze the boot. If it stalls, we reject
+    // and the caller comes alive with synced data instead of a blank screen.
+    if('DecompressionStream' in window){
+      try{
+        return await Promise.race([
+          (async()=>{ const ds=new DecompressionStream('gzip');
+            const stream=new Response(new Blob([bin]).stream().pipeThrough(ds));
+            return JSON.parse(await stream.text()); })(),
+          new Promise((_,rej)=>setTimeout(()=>rej(new Error("decompress timeout")),6000))
+        ]);
+      }catch(e2){ throw e2; }
+    }
+    throw e;
+  }
+}
+
+/* ---------- build working DB ---------- */
+// seed record: [n,a,c,z,lat,lng,co]  -> office object with id "s{idx}"
+function rebuild(){
+  DB=[];
+  const delSet=new Set(store.del);
+  const TXT=["name","addr","city","state","zip","county","phone","email","scanner","lab","drs","hours","visitDay","notes","addedBy"];
+  const norm=o=>{TXT.forEach(k=>{ if(o[k]==null)o[k]=""; else if(typeof o[k]!=="string")o[k]=String(o[k]); });
+    // custom fields: keep as strings if present
+    (CFG.fields||[]).forEach(f=>{ if(o[f.key]!=null && typeof o[f.key]!=="string") o[f.key]=String(o[f.key]); });
+    // visits: a list of {date, color, note, rep}, newest first. Backward compatible:
+    // may arrive as a pipe/comma-separated string from the Sheet, where each
+    // visit is "YYYY-MM-DD" (old) or "YYYY-MM-DD~color~note~rep" (new). Or an array
+    // of strings (old) or objects (already parsed).
+    o.visits=parseVisits(o.visits);
+    if(o.active===undefined)o.active=true;
+    // if we don't know who added it, fall back to whoever logged the earliest visit
+    if(!o.addedBy && o.visits.length){ const first=o.visits[o.visits.length-1]; if(first&&first.rep)o.addedBy=first.rep; }
+    return o;};
+  SEED.forEach((r,i)=>{
+    if(delSet.has(i))return;
+    const o={id:"s"+i,seed:true,name:r[0],addr:r[1],city:r[2],zip:r[3],lat:r[4],lng:r[5],county:r[6],
+             phone:"",email:"",state:"",notes:"",visited:false,active:true};
+    const ov=store.over[i];
+    if(ov)Object.assign(o,ov);
+    DB.push(norm(o));
+  });
+  store.add.forEach(a=>DB.push(norm({...a,seed:false})));
+}
+
+/* ---------- helpers ---------- */
+function officeById(id){return DB.find(o=>o.id===id);}
+function isVisited(o){return !!(o.visited||o.notes||(o.visits&&o.visits.length));}
+// Date helpers. Internally a visit date is "YYYY-MM-DD".
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function normDate(s){ // accept YYYY-MM-DD, MM/DD/YYYY, or Date-ish; return YYYY-MM-DD or ""
+  if(!s)return ""; s=String(s).trim();
+  // validate real calendar ranges, not just the shape, so a bad hand-edit like
+  // "2026-13-45" is rejected (->"") rather than stored and breaking sort/display.
+  const okYMD=(y,mo,da)=>{y=+y;mo=+mo;da=+da;return y>=1900&&y<=2100&&mo>=1&&mo<=12&&da>=1&&da<=31;};
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(m){ if(!okYMD(m[1],m[2],m[3]))return ""; return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0"); }
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m){ if(!okYMD(m[3],m[1],m[2]))return ""; return m[3]+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0"); }
+  const d=new Date(s); if(!isNaN(d))return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  return "";
+}
+function fmtDate(s){ // YYYY-MM-DD -> "Jun 4, 2026"
+  const d=normDate(s); if(!d)return "";
+  const p=d.split("-"); const dt=new Date(+p[0],+p[1]-1,+p[2]);
+  return dt.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function daysAgo(s){const d=normDate(s);if(!d)return Infinity;const p=d.split("-");const dt=new Date(+p[0],+p[1]-1,+p[2]);return Math.floor((Date.now()-dt.getTime())/86400000);}
+function lastVisit(o){return (o.visits&&o.visits.length)?o.visits[0].date:"";}
+// --- visit objects: {date:"YYYY-MM-DD", color:"green|yellow|red"|"", note:""} ---
+const VCOLORS={green:"#2f7d3f",yellow:"#bf9b16",red:"#b3402f"};
+const VLABEL={green:"Good",yellow:"Okay",red:"Poor"};
+function parseVisits(v){
+  let arr=[];
+  if(v==null) arr=[];
+  else if(Array.isArray(v)) arr=v.slice();
+  else if(typeof v==="string") arr=v.split(/[|,]/).map(s=>s.trim()).filter(Boolean);
+  const out=arr.map(item=>{
+    if(item&&typeof item==="object"){ const d=normDate(item.date); if(!d)return null;
+      return {date:d, color:(item.color||""), note:(item.note||""), rep:(item.rep||"")}; }
+    // string form: "date" or "date~color~note" or "date~color~note~rep"
+    const parts=String(item).split("~");
+    const d=normDate(parts[0]); if(!d)return null;
+    return {date:d, color:(parts[1]||"").trim(), note:(parts[2]||"").trim(), rep:(parts[3]||"").trim()};
+  }).filter(Boolean);
+  // newest first by date
+  out.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  return out;
+}
+function visitsToString(visits){
+  if(!visits||!visits.length)return "";
+  return visits.map(v=>{
+    // ~ | and , are all structural separators in the stored format / parser,
+    // so strip them from free-text fields to avoid splitting a visit into pieces
+    // (a comma in "call, then email" would otherwise truncate the note on read).
+    const clean=s=>(s||"").replace(/[~|,]/g," ").replace(/\s+/g," ").trim();
+    const c=v.color||""; const n=clean(v.note); const r=clean(v.rep);
+    if(!c&&!n&&!r)return v.date;
+    // emit a 4th ~field only when a rep is present, so older readers still cope
+    return r ? (v.date+"~"+c+"~"+n+"~"+r) : (n ? (v.date+"~"+c+"~"+n) : (v.date+"~"+c));
+  }).join(" | ");
+}
+function lastColor(o){ if(!o.visits)return ""; for(const v of o.visits){ if(v.color)return v.color; } return ""; }
+function esc(s){return (s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function toast(msg,undo){const t=document.getElementById('toast');t.innerHTML=esc(msg)+(undo?' <span class="undo" id="undoLink">Undo</span>':'');t.classList.add('show');if(undo){document.getElementById('undoLink').onclick=()=>{doUndo();t.classList.remove('show');};}clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),undo?5000:1800);}
+
+/* ---------- filtering ---------- */
+function isMine(o){
+  const me=meName(); if(!me)return false;
+  if((o.addedBy||"").toLowerCase()===me.toLowerCase())return true;
+  return !!(o.visits&&o.visits.some(v=>(v.rep||"").toLowerCase()===me.toLowerCase()));
+}
+// Shared: do the three stackable priority groups pass for this office?
+// They AND together; within Heat the selected colors OR together.
+function groupsPass(o){
+  if(state.gVisit==="visited"&&!isVisited(o))return false;
+  if(state.gVisit==="unvisited"&&isVisited(o))return false;
+  if(state.gVisit==="mine"&&!isMine(o))return false;
+  if(state.gStatus==="active"&&o.active===false)return false;
+  if(state.gStatus==="inactive"&&o.active!==false)return false;
+  if(state.gHeat&&state.gHeat.length){ if(state.gHeat.indexOf(lastColor(o))<0)return false; }
+  return true;
+}
+// Secondary single-filters live in the "More" drawer (scanner/notes/custom/dates).
+function secondaryPass(o){
+  const f=state.filter;
+  if(f==="notes"&&!o.notes)return false;
+  if(f==="custom"&&o.seed)return false;
+  if(f==="d7"&&!(lastVisit(o)&&daysAgo(lastVisit(o))<=7))return false;
+  if(f==="d30"&&!(lastVisit(o)&&daysAgo(lastVisit(o))<=30))return false;
+  if(f==="drange"){ const lv=lastVisit(o); if(!lv)return false;
+    if(state.dFrom&&lv<state.dFrom)return false; if(state.dTo&&lv>state.dTo)return false; }
+  return true;
+}
+function repPass(o){
+  if(!state.repFilter)return true;
+  const rn=state.repFilter.replace(/\s+/g," ").toLowerCase().trim();
+  return !!(o.visits&&o.visits.some(v=>String(v.rep||"").replace(/\s+/g," ").toLowerCase().trim()===rn));
+}
+function matchFilter(o){
+  if(!groupsPass(o))return false;
+  if(!secondaryPass(o))return false;
+  if(!repPass(o))return false;
+  if(state.q){const q=state.q.toLowerCase();const S=v=>(v==null?"":String(v)).toLowerCase();
+    let hit=S(o.name).includes(q)||S(o.city).includes(q)||S(o.addr).includes(q)||S(o.state).includes(q)||S(o.zip).includes(q)||S(o.notes).includes(q);
+    if(!hit) hit=(CFG.fields||[]).some(f=>S(o[f.key]).includes(q));
+    if(!hit) return false;}
+  return true;
+}
+// For anchor-mode routing: apply the priority groups + status/rep narrowing,
+// NOT the city tab or search text (the anchor office defines location).
+function poolMatch(o){
+  if(!groupsPass(o))return false;
+  if(!secondaryPass(o))return false;
+  if(!repPass(o))return false;
+  return true;
+}
+
+/* ---------- render ---------- */
+function render(){
+  try{ renderInner(); }
+  catch(err){
+    try{ console.error("renderInner failed:", err); }catch(_){}
+    try{
+      const m=document.getElementById('main');
+      if(m) m.innerHTML='<div class="empty"><h3>Couldn\'t display the list</h3><p>Try clearing the search or switching filters. Your data is safe.</p></div>';
+    }catch(_){}
+  }
+}
+function renderInner(){
+  // ----- sync the icon row: active fills + open panels -----
+  const grpActive={visit:!!state.gVisit, status:!!state.gStatus, heat:state.gHeat.length>0};
+  document.querySelectorAll('.ficon[data-grp]').forEach(b=>{
+    const g=b.getAttribute('data-grp');
+    b.classList.toggle('act', !!grpActive[g]);
+    b.classList.toggle('open', state.openGroups.indexOf(g)>=0);
+  });
+  ['visit','status','heat'].forEach(g=>{
+    const panel=document.getElementById('exp_'+g);
+    if(panel) panel.style.display = state.openGroups.indexOf(g)>=0 ? 'flex' : 'none';
+  });
+  // ----- sync the option toggles inside the panels -----
+  const sv=document.getElementById('seg_visit');
+  if(sv) sv.querySelectorAll('[data-gv]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-gv')===state.gVisit));
+  const ss=document.getElementById('seg_status');
+  if(ss) ss.querySelectorAll('[data-gs]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-gs')===state.gStatus));
+  const sh=document.getElementById('seg_heat');
+  if(sh) sh.querySelectorAll('[data-gh]').forEach(b=>b.classList.toggle('on',state.gHeat.indexOf(b.getAttribute('data-gh'))>=0));
+
+  // live heat counts: react to the OTHER active filters (everything except heat itself)
+  const heatBase=DB.filter(o=>{
+    const savedHeat=state.gHeat; state.gHeat=[];        // ignore heat so the dials show what heat WOULD narrow
+    const ok=matchFilter(o); state.gHeat=savedHeat; return ok;
+  });
+  const hc={green:0,yellow:0,red:0};
+  heatBase.forEach(o=>{ const c=lastColor(o); if(c in hc) hc[c]++; });
+  const setHc=(id,n)=>{ const el=document.getElementById(id); if(el) el.textContent=n.toLocaleString(); };
+  setHc('hc_green',hc.green); setHc('hc_yellow',hc.yellow); setHc('hc_red',hc.red);
+
+  // "Clear all" visible only when something is active
+  const anyActive=!!(state.gVisit||state.gStatus||state.gHeat.length||(state.filter&&state.filter!=="all")||state.repFilter||state.q);
+  const clrWrap=document.querySelector('.clearwrap'); if(clrWrap) clrWrap.classList.toggle('show',anyActive);
+  const moreBtn=document.getElementById('moreBtn'); if(moreBtn) moreBtn.classList.toggle('open',state.showMore);
+
+  // ----- More drawer: secondary filters (scanner/notes/added), By Rep, Dates -----
+  const drawer=document.getElementById('moreDrawer');
+  if(drawer){
+    if(state.showMore){
+      drawer.style.display="flex";
+      const on=f=>state.filter===f?' on':'';
+      const rf=String(state.repFilter||"").toLowerCase();
+      const repChips=(REPS||[]).map(r=>{ const nm=String((r&&r.name)||""); return `<button class="subchip${rf===nm.toLowerCase()?' on':''}" data-rep="${esc(nm)}">${esc(nm)}</button>`; }).join('');
+      drawer.innerHTML=`
+        <button class="subchip${on('scanner')}" data-f="scanner">Has scanner</button>
+        <button class="subchip${on('notes')}" data-f="notes">Has notes</button>
+        <button class="subchip${on('custom')}" data-f="custom">My added</button>
+        <span class="moredivide"></span>
+        <button class="subchip${on('d7')}" data-f="d7">Last 7 days</button>
+        <button class="subchip${on('d30')}" data-f="d30">Last 30 days</button>
+        <button class="subchip${on('drange')}" data-f="drange">Date range</button>
+        ${state.filter==="drange"?`<label>From</label><input type="date" id="dr_from" value="${esc(state.dFrom)}"><label>To</label><input type="date" id="dr_to" value="${esc(state.dTo)}">`:''}
+        ${REPS&&REPS.length?`<span class="moredivide"></span><span class="morelabel">Rep</span><button class="subchip${rf===""?' on':''}" data-rep="">All</button>${repChips}`:''}`;
+      drawer.querySelectorAll('[data-f]').forEach(b=>{ b.onclick=()=>{ const f=b.getAttribute('data-f'); state.filter=(state.filter===f && f!=="drange")?"all":f; render(); }; });
+      drawer.querySelectorAll('[data-rep]').forEach(b=>{ b.onclick=()=>{ state.repFilter=b.getAttribute('data-rep')||""; render(); }; });
+      const a=document.getElementById('dr_from'); if(a) a.onchange=e=>{state.dFrom=e.target.value;render();};
+      const bb=document.getElementById('dr_to'); if(bb) bb.onchange=e=>{state.dTo=e.target.value;render();};
+    } else { drawer.style.display="none"; drawer.innerHTML=""; }
+  }
+  const filtered=DB.filter(matchFilter);
+  // stats
+  const tot=DB.length, vis=DB.filter(isVisited).length, act=DB.filter(o=>o.active!==false).length;
+  const crmName=(CFG.crm&&CFG.crm.trim())?CFG.crm.trim():"Salesly";
+  document.getElementById('subline').textContent=tot.toLocaleString()+" records · "+new Set(DB.map(o=>o.city).filter(Boolean)).size+" cities · "+crmName+" v42";
+  document.getElementById('statbar').innerHTML=
+    `<div class="stat"><div class="sv">${tot.toLocaleString()}</div><div class="sl">Records</div></div>
+     <div class="stat v"><div class="sv">${vis}</div><div class="sl">Visited</div></div>
+     <div class="stat s"><div class="sv">${act}</div><div class="sl">Active</div></div>
+     <div class="stat"><div class="sv">${store.add.length}</div><div class="sl">Added</div></div>`;
+
+  const main=document.getElementById('main');
+  if(state.view==="map"){ refreshMap(filtered); }
+  if(!filtered.length){
+    const blank=!SEED.length&&!(store.add&&store.add.length);
+    if(blank){ main.innerHTML=`<div class="empty"><h3>Welcome to Salesly</h3><p>Your CRM is ready to build. ${isAdmin()?'Open the menu and tap <b>Import records (CSV)</b> to load your first territory.':'Ask your admin to import your team\'s records — they\'ll appear here after sync.'}</p></div>`; }
+    else { main.innerHTML=`<div class="empty"><h3>No records found</h3><p>Try a different search or filter.</p></div>`; }
+    return;
+  }
+
+  // group by city (null-safe: synced/added offices may have blank fields)
+  const cities={};
+  filtered.forEach(o=>{const c=(o.city||"Uncategorized");(cities[c]=cities[c]||[]).push(o);});
+  const names=Object.keys(cities).sort((a,b)=>cities[b].length-cities[a].length||a.localeCompare(b));
+  // auto-open when searching/filtering narrows things
+  const forceOpen=(state.q||state.filter!=="all")&&filtered.length<120;
+
+  let html="";
+  names.forEach(city=>{
+    const list=cities[city].sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+    const open=forceOpen||state.openCity===city;
+    html+=`<div class="cityrow${open?' open':''}" data-city="${esc(city)}">
+      <button class="cityhdr" data-cityhdr="${esc(city)}">
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+        <span class="cityname">${esc(city)}</span>
+        <span class="citycount">${list.length}</span>
+      </button>
+      <div class="officelist">`;
+    list.forEach(o=>{
+      html+=`<button class="office" data-open="${o.id}">
+        <div class="badges">
+          <span class="dot ${isVisited(o)?'visited':''}" style="${isVisited(o)?'':'background:var(--line-strong)'}"></span>
+        </div>
+        <div class="onm"><div class="otitle">${esc(o.name)}</div><div class="oaddr">${esc(o.addr)}${o.zip?' · '+esc(o.zip):''}</div></div>
+        
+        ${o.notes?'<span class="dot note"></span>':''}
+      </button>`;
+    });
+    html+=`</div></div>`;
+  });
+  main.innerHTML=html;
+}
+
+/* ---------- Map view ---------- */
+function pinClass(o){ return isVisited(o)?"visited":""; }
+function pinStyle(o){ const c=lastColor(o); return c?`style="background:${VCOLORS[c]};border-color:#fff"`:""; }
+function haversine(lat1,lng1,lat2,lng2){
+  const R=3958.8, toRad=x=>x*Math.PI/180;
+  const dLat=toRad(lat2-lat1), dLng=toRad(lng2-lng1);
+  const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+// Order offices nearest-next ("greedy") starting from a given point.
+// Not a perfect shortest-path, but a sensible drive order that cuts backtracking.
+function routeOrder(offices, startLat, startLng){
+  const pts=offices.filter(o=>o.lat&&o.lng).map(o=>({o,lat:+o.lat,lng:+o.lng}));
+  const out=[]; let cLat=startLat, cLng=startLng;
+  const pool=pts.slice();
+  while(pool.length){
+    let bi=0, bd=Infinity;
+    for(let i=0;i<pool.length;i++){ const d=haversine(cLat,cLng,pool[i].lat,pool[i].lng); if(d<bd){bd=d;bi=i;} }
+    const next=pool.splice(bi,1)[0];
+    out.push(next.o); cLat=next.lat; cLng=next.lng;
+  }
+  return out;
+}
+// Apple Maps multi-stop: daddr supports "to:" chained waypoints.
+function routeAppleURL(ordered, startLat, startLng){
+  if(!ordered.length) return "";
+  const dests=ordered.map(o=>o.lat+","+o.lng);
+  const daddr=dests.join("+to:");
+  const saddr=(startLat!=null&&startLng!=null)?(startLat+","+startLng):"";
+  return "https://maps.apple.com/?"+(saddr?("saddr="+encodeURIComponent(saddr)+"&"):"")+"daddr="+encodeURIComponent(daddr)+"&dirflg=d";
+}
+// Google Maps multi-stop. Match Apple's behavior: when we DON'T have the rep's
+// GPS, leave the origin EMPTY so Google Maps fills in the device's current
+// location (exactly like Apple omits saddr). When we DO have GPS, use it as
+// the explicit origin. The earlier offices become waypoints and the last is
+// the destination.
+function routeGoogleURL(ordered, startLat, startLng){
+  if(!ordered.length) return "";
+  const coords=ordered.map(o=>o.lat+","+o.lng);
+  const origin=(startLat!=null&&startLng!=null)?(startLat+","+startLng):"";   // "" -> Google uses current location
+  const destination=coords[coords.length-1];
+  // With or without a GPS origin, every office except the final destination is
+  // a waypoint. (No GPS: the trip starts at the user's location, then visits
+  // office #1, #2, … with the last office as the destination.)
+  const mid=coords.slice(0,-1);
+  let url="https://www.google.com/maps/dir/?api=1"
+        + (origin?("&origin="+encodeURIComponent(origin)):"")
+        + "&destination="+encodeURIComponent(destination)
+        + "&travelmode=driving";
+  if(mid.length) url+="&waypoints="+encodeURIComponent(mid.join("|"));
+  return url;
+}
+function buildMap(){
+  if(mapBuilt) return;
+  mapObj=L.map('map',{zoomControl:true,tap:true}).setView([41.85,-87.85],10);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19, attribution:'© OpenStreetMap'
+  }).addTo(mapObj);
+  clusterLayer=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:50,spiderfyOnMaxZoom:true});
+  mapObj.addLayer(clusterLayer);
+  mapObj.on('popupopen', wirePopup);
+  // While following, a manual drag/zoom pauses auto-recenter so the rep can look
+  // around. It resumes on the next GPS update after a short idle, or immediately
+  // if they tap locate again. dragstart/zoomstart from code is filtered by a flag.
+  let _selfMove=false;
+  mapObj.on('movestart zoomstart',()=>{ if(followMode && !_selfMove){ userMovedMap=true; clearTimeout(mapObj._resumeT); mapObj._resumeT=setTimeout(()=>{ userMovedMap=false; },6000); } });
+  mapObj._setSelfMove=(v)=>{ _selfMove=v; };
+  mapBuilt=true;
+}
+function popupHTML(o){
+  let dist="";
+  if(userPos&&o.lat&&o.lng){ dist=`<div class="popup-meta">${haversine(userPos.lat,userPos.lng,o.lat,o.lng).toFixed(1)} mi away</div>`; }
+  const noteBlock = o.notes
+    ? `<div class="popup-note"><div class="pnl">Notes</div>${esc(o.notes)}</div>`
+    : '';
+  return `<div class="popup-nm">${esc(o.name)}</div>
+    <a class="popup-ad" href="${mapAppleLink(o)}" target="_blank" rel="noopener" style="text-decoration:none;display:block;">${esc(o.addr)}, ${esc(o.city)}</a>
+    ${dist}
+    ${noteBlock}
+    <textarea class="popup-quick" id="pq_${o.id}" placeholder="Add a quick note…"></textarea>
+    <button class="popup-btn add" data-pop-note="${o.id}" style="margin-bottom:6px;">Save note</button>
+    <div class="popup-row">
+      <button class="popup-btn ghost" data-pop-view="${o.id}">View</button>
+      <button class="popup-btn ghost" data-pop-edit="${o.id}">Edit</button>
+    </div>`;
+}
+function makeMarker(o){
+  const icon=L.divIcon({className:'',html:`<div class="pin ${pinClass(o)}" ${pinStyle(o)}></div>`,iconSize:[16,16],iconAnchor:[8,16],popupAnchor:[0,-15]});
+  const m=L.marker([o.lat,o.lng],{icon});
+  m.bindPopup(()=>popupHTML(o),{minWidth:230,maxWidth:260});
+  m._oid=o.id;
+  return m;
+}
+// Inline onclick inside a Leaflet popup is unreliable, so bind real listeners on popupopen.
+function wirePopup(e){
+  const el = (e.popup && e.popup.getElement) ? e.popup.getElement() : null;
+  if(!el) return;
+  const view = el.querySelector('[data-pop-view]');
+  const edit = el.querySelector('[data-pop-edit]');
+  const note = el.querySelector('[data-pop-note]');
+  if(view) view.onclick = function(){ openDetail(view.getAttribute('data-pop-view')); };
+  if(edit) edit.onclick = function(){ openForm(edit.getAttribute('data-pop-edit')); };
+  if(note) note.onclick = function(){ quickNote(note.getAttribute('data-pop-note')); };
+}
+function refreshMap(filtered){
+  buildMap();
+  // Recalculate the map's size reliably. A single fixed 60ms timeout can fire
+  // BEFORE mobile Safari finishes laying out the (previously display:none) map
+  // container, so Leaflet measures the wrong size and tiles render grey/blank
+  // until a manual refresh. Instead invalidate on the next animation frame
+  // (layout settled) and again on short backstops to cover slow layouts.
+  const fixSize=()=>{ if(mapObj){ try{ mapObj.invalidateSize(false); }catch(e){} } };
+  requestAnimationFrame(()=>{ fixSize(); requestAnimationFrame(fixSize); });
+  setTimeout(fixSize,120); setTimeout(fixSize,350);
+  clusterLayer.clearLayers();
+  let pts=filtered.filter(o=>o.lat&&o.lng);
+  if(followMode && userPos){
+    // Driving mode: only records within the tight radius around me.
+    pts=pts.filter(o=>haversine(userPos.lat,userPos.lng,o.lat,o.lng)<=FOLLOW_RADIUS_MI);
+    document.getElementById('mapcount').textContent = `${pts.length} within ½ mi`;
+  } else if(nearbyMode && userPos){
+    pts=pts.map(o=>({o,d:haversine(userPos.lat,userPos.lng,o.lat,o.lng)}))
+           .sort((a,b)=>a.d-b.d).slice(0,NEARBY_N).map(x=>x.o);
+    document.getElementById('mapcount').textContent = `${pts.length} nearest`;
+  } else {
+    document.getElementById('mapcount').textContent = `${pts.length.toLocaleString()} records`;
+  }
+  const markers=pts.map(makeMarker);
+  clusterLayer.addLayers(markers);
+  // Camera control:
+  // - follow mode: keep me centered at the fixed tight zoom, and DON'T refit on
+  //   refresh/sync (this is what stops the "it re-zooms every time" problem).
+  //   We only recenter if the user hasn't just manually panned.
+  if(followMode && userPos){
+    if(!userMovedMap){ try{ if(mapObj._setSelfMove)mapObj._setSelfMove(true); mapObj.setView([userPos.lat,userPos.lng], FOLLOW_ZOOM, {animate:true}); setTimeout(()=>{ if(mapObj._setSelfMove)mapObj._setSelfMove(false); },50); }catch(e){} }
+  } else if(nearbyMode && userPos && pts.length){
+    const b=L.latLngBounds(pts.map(o=>[o.lat,o.lng])); b.extend([userPos.lat,userPos.lng]);
+    try{ mapObj.fitBounds(b.pad(0.12),{maxZoom:15}); }catch(e){}
+  } else if(pts.length){
+    try{ mapObj.fitBounds(L.latLngBounds(pts.map(o=>[o.lat,o.lng])).pad(0.05),{maxZoom:13}); }catch(e){}
+  }
+  drawUser();
+}
+function drawUser(){
+  if(!userPos||!mapObj) return;
+  if(userMarker){ userMarker.setLatLng([userPos.lat,userPos.lng]); }
+  else{
+    const ic=L.divIcon({className:'',html:'<div class="userdot"></div>',iconSize:[18,18],iconAnchor:[9,9]});
+    userMarker=L.marker([userPos.lat,userPos.lng],{icon:ic,zIndexOffset:1000,interactive:false}).addTo(mapObj);
+  }
+}
+function locateMe(){
+  // Tapping locate toggles follow ("driving") mode on/off.
+  if(followMode){ stopFollow(); toast("Stopped following"); return; }
+  startFollow();
+}
+function startFollow(){
+  if(!navigator.geolocation){ toast("Location not supported on this device"); return; }
+  if(window.isSecureContext===false){ toast("Open the https:// site to use location"); return; }
+  const btn=document.getElementById('locateBtn');
+  btn.classList.add('locating');
+  if(state.view!=="map") setView("map");
+  followMode=true; nearbyMode=false; userMovedMap=false;
+  document.getElementById('locateBtn').classList.add('following');
+  // Continuous tracking: the position updates as you drive and the map follows.
+  try{ if(watchId!=null) navigator.geolocation.clearWatch(watchId); }catch(e){}
+  let firstFix=true;
+  watchId=navigator.geolocation.watchPosition(pos=>{
+    btn.classList.remove('locating');
+    userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    if(firstFix){ firstFix=false; userMovedMap=false; toast("Following you — records within ½ mi"); }
+    onPosition();
+  }, err=>{
+    btn.classList.remove('locating');
+    let msg="Couldn't get your location";
+    if(err.code===1) msg="Location blocked — allow it in Settings ▸ Safari";
+    else if(err.code===2) msg="Location unavailable right now";
+    else if(err.code===3) msg="Location timed out — try again";
+    toast(msg);
+    if(firstFix){ stopFollow(); }
+  }, {enableHighAccuracy:true, timeout:20000, maximumAge:2000});
+}
+function stopFollow(){
+  followMode=false;
+  try{ if(watchId!=null) navigator.geolocation.clearWatch(watchId); }catch(e){}
+  watchId=null;
+  const lb=document.getElementById('locateBtn'); if(lb){ lb.classList.remove('following'); lb.classList.remove('locating'); }
+  render();
+}
+// Called on each GPS update while following: move the dot, refresh the ½-mile
+// records, and recenter at the fixed tight zoom (unless the user just panned).
+let _followRaf=null;
+function onPosition(){
+  drawUser();
+  if(_followRaf) cancelAnimationFrame(_followRaf);
+  _followRaf=requestAnimationFrame(()=>{ if(state.view==="map") render(); });
+}
+function updateNearbyLabel(){
+  const lbl=document.getElementById('nearbyLabel');
+  if(lbl) lbl.textContent = nearbyMode ? "Show all" : `Nearest ${NEARBY_N}`;
+}
+function toggleNearby(){
+  if(!userPos){ locateMe(); return; }
+  nearbyMode=!nearbyMode;
+  updateNearbyLabel();
+  render();
+}
+function setView(v){
+  state.view=v;
+  const mv=document.getElementById('mapview'), mn=document.getElementById('main');
+  const btn=document.getElementById('btnView');
+  if(v==="map"){
+    mv.classList.add('on'); mn.style.display="none";
+    btn.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg> List`;
+    render();
+  } else {
+    mv.classList.remove('on'); mn.style.display="";
+    if(followMode) stopFollow();   // leaving the map ends GPS tracking (battery)
+    btn.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3L3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg> Map`;
+    render();
+  }
+}
+function mapEmbed(o){
+  if(o.lat&&o.lng) return `https://maps.google.com/maps?q=${o.lat},${o.lng}&z=16&output=embed`;
+  return `https://maps.google.com/maps?q=${encodeURIComponent(o.name+' '+o.addr+' '+o.city+' IL '+o.zip)}&z=15&output=embed`;
+}
+function mapAppleLink(o){ return o.lat&&o.lng?`https://maps.apple.com/?q=${encodeURIComponent(o.name)}&ll=${o.lat},${o.lng}`:`https://maps.apple.com/?q=${encodeURIComponent(o.name+' '+o.addr+' '+o.city+' IL')}`; }
+function mapGLink(o){ return o.lat&&o.lng?`https://www.google.com/maps/search/?api=1&query=${o.lat},${o.lng}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.name+' '+o.addr+' '+o.city+' IL '+o.zip)}`; }
+
+function openDetail(id){
+  const o=officeById(id); if(!o)return;
+  if(mapObj){try{mapObj.closePopup();}catch(e){}}
+  document.getElementById('sheetTitle').textContent=o.name;
+  const inactive=(o.active===false);
+  document.getElementById('sheetBody').innerHTML=`
+    <iframe class="detail-map" src="${mapEmbed(o)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="maplinks">
+      <a class="maplink" href="${mapGLink(o)}" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 1118 0z"/><circle cx="12" cy="10" r="3"/></svg> Google Maps</a>
+      <a class="maplink" href="${mapAppleLink(o)}" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg> Apple Maps</a>
+    </div>
+    <div class="dgrid">
+      <div class="dcard full"><div class="dl">Address</div><a class="dv" href="${mapAppleLink(o)}" target="_blank" rel="noopener">${esc(o.addr)}, ${esc(o.city)}, IL ${esc(o.zip)}</a></div>
+      <div class="dcard"><div class="dl">Phone</div>${o.phone?`<a class="dv" href="tel:${esc(o.phone)}">${esc(o.phone)}</a>`:'<div class="dv" style="color:var(--ink-faint)">—</div>'}</div>
+      <div class="dcard"><div class="dl">Email</div>${o.email?`<a class="dv" href="mailto:${esc(o.email)}">${esc(o.email)}</a>`:'<div class="dv" style="color:var(--ink-faint)">—</div>'}</div>
+      ${(CFG.fields||[]).map(f=>`<div class="dcard"><div class="dl">${esc(f.label)}</div><div class="dv">${esc(o[f.key]||'')||'—'}</div></div>`).join('')}
+      <div class="dcard"><div class="dl">Last Visited</div><div class="dv" style="${lastVisit(o)?'color:var(--teal)':''}">${lastVisit(o)?esc(fmtDate(lastVisit(o))):'—'}</div></div>
+      <div class="dcard"><div class="dl">Total Visits</div><div class="dv">${(o.visits&&o.visits.length)||0}</div></div>
+      <div class="dcard"><div class="dl">Latest Status</div><div class="dv">${lastColor(o)?`<span class="vdot" style="background:${VCOLORS[lastColor(o)]}"></span>${VLABEL[lastColor(o)]}`:'<span style="color:var(--ink-faint)">—</span>'}</div></div>
+      <div class="dcard"><div class="dl">Added By</div><div class="dv">${o.addedBy?esc(o.addedBy):'<span style="color:var(--ink-faint)">—</span>'}</div></div>
+      <div class="dcard"><div class="dl">Active</div><div class="dv" style="color:${inactive?'var(--danger)':'var(--green)'}">${inactive?'Inactive':'Active'}</div></div>
+    </div>
+    ${(o.visits&&o.visits.length)?`<div class="dl" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:6px;">Recent Visits</div>
+    <div class="visitlist">${o.visits.slice(0,8).map(v=>{const dot=v.color?`<span class="vdot" style="background:${VCOLORS[v.color]||'#ccc'}"></span>`:'';const note=v.note?`<span class="vnotetag">${esc(v.note)}</span>`:'';const rep=v.rep?`<span class="vnotetag" style="background:var(--teal-wash);color:var(--teal-deep);">${esc(v.rep)}</span>`:'';return `<div class="visititem"><span class="vleft">${dot}${esc(fmtDate(v.date))}${note}${rep}</span></div>`;}).join('')}</div>`:''}
+    <div class="dl" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:6px;">Notes</div>
+    <div class="notebox">${o.notes?esc(o.notes):'<span style="color:var(--ink-faint)">No notes yet.</span>'}</div>
+    <div class="actions">
+      <button class="btn btn-primary" data-edit="${o.id}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit / Add Notes</button>
+      <button class="btn btn-danger" data-del="${o.id}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg> Delete</button>
+    </div>`;
+  showSheet();
+}
+
+/* ---------- edit / add form ---------- */
+function openForm(id){
+  if(mapObj){try{mapObj.closePopup();}catch(e){}}
+  const isNew=!id;
+  const o=isNew?{name:"",addr:"",city:"",state:"",zip:"",lat:"",lng:"",phone:"",email:"",notes:"",visits:[]}:officeById(id);
+  document.getElementById('sheetTitle').textContent=isNew?"Add Record":"Edit Record";
+  document.getElementById('sheetBody').innerHTML=`
+    <div class="fld"><label>Business Name *</label><input id="f_name" value="${esc(o.name)}" placeholder="e.g. Acme Co"></div>
+    <div class="fld activefld"><label>Status</label>
+      <button type="button" id="f_active" class="activetoggle ${o.active===false?'':'on'}" role="switch" aria-checked="${o.active===false?'false':'true'}">
+        <span class="activeknob"></span><span class="activelabel">${o.active===false?'Inactive':'Active'}</span>
+      </button>
+    </div>
+    <div class="fld"><label>Street Address</label><input id="f_addr" value="${esc(o.addr)}" placeholder="123 Main St"></div>
+    <div class="row2"><div class="fld"><label>City *</label><input id="f_city" value="${esc(o.city)}" placeholder="Chicago"></div>
+      <div class="fld"><label>State</label><input id="f_state" value="${esc(o.state||'')}" placeholder="IL"></div></div>
+    <div class="fld"><label>ZIP</label><input id="f_zip" value="${esc(o.zip)}" inputmode="numeric" placeholder="60601"></div>
+    <div class="fld"><label>Location (pin)</label>
+      <div class="pinbox">
+        <button type="button" class="btn btn-ghost pinbtn" id="f_pin">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-6-5.5-6-10a6 6 0 1112 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+          <span id="f_pinlabel">Drop pin at my location</span>
+        </button>
+        <div class="pinstatus" id="f_pinstatus">${(o.lat&&o.lng)?("📍 "+(+o.lat).toFixed(5)+", "+(+o.lng).toFixed(5)):"No pin set"}</div>
+      </div>
+      <div class="row2" style="margin-top:8px;">
+        <div class="fld" style="margin-bottom:0;"><label>Latitude</label><input id="f_lat" value="${esc(String(o.lat||''))}" inputmode="decimal" placeholder="41.88"></div>
+        <div class="fld" style="margin-bottom:0;"><label>Longitude</label><input id="f_lng" value="${esc(String(o.lng||''))}" inputmode="decimal" placeholder="-87.63"></div>
+      </div>
+    </div>
+    <div class="fld"><label>Phone</label><input id="f_phone" value="${esc(o.phone)}" inputmode="tel" placeholder="(312) 555-0100"></div>
+    <div class="fld"><label>Email</label><input id="f_email" value="${esc(o.email)}" inputmode="email" placeholder="name@example.com"></div>
+    ${(CFG.fields||[]).map(f=>`<div class="fld"><label>${esc(f.label)}</label><input id="f_${f.key}" value="${esc(o[f.key]||'')}" placeholder=""></div>`).join('')}
+    <div class="fld"><label>Notes</label><textarea id="f_notes" placeholder="Add notes…">${esc(o.notes)}</textarea></div>
+    <div class="fld"><label>Visit history</label>
+      <div class="visitbox">
+        <div class="visitadd">
+          <input type="date" id="f_visitdate" value="${todayStr()}">
+          <button type="button" class="btn btn-ghost visitbtn" id="f_visitadd">+ Log visit</button>
+        </div>
+        <div class="vcolorrow" id="f_vcolor">
+          <button type="button" class="vcolorbtn" data-vc="green"><span class="vdot" style="background:${VCOLORS.green}"></span>Good</button>
+          <button type="button" class="vcolorbtn" data-vc="yellow"><span class="vdot" style="background:${VCOLORS.yellow}"></span>Okay</button>
+          <button type="button" class="vcolorbtn" data-vc="red"><span class="vdot" style="background:${VCOLORS.red}"></span>Poor</button>
+        </div>
+        <input id="f_vnote" class="vnote" type="text" placeholder="Optional note (e.g. uses competitor, follow up)">
+        <div id="f_visitlist" class="visitlist"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="f_cancel">Cancel</button>
+      <button class="btn btn-primary" id="f_save" data-id="${id||''}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 13l4 4L19 7"/></svg> Save</button>
+    </div>`;
+  let activeState=(o.active!==false);
+  const atog=document.getElementById('f_active');
+  if(atog) atog.onclick=()=>{ activeState=!activeState;
+    atog.classList.toggle('on',activeState); atog.setAttribute('aria-checked',activeState?'true':'false');
+    atog.querySelector('.activelabel').textContent=activeState?'Active':'Inactive'; };
+  // Drop-pin: capture the rep's current GPS location into the lat/lng fields.
+  const pinBtn=document.getElementById('f_pin');
+  if(pinBtn) pinBtn.onclick=function(){
+    const btn=this, st=document.getElementById('f_pinstatus');
+    if(!navigator.geolocation){ if(st)st.textContent="Location not supported on this device"; return; }
+    if(window.isSecureContext===false){ if(st)st.textContent="Open the https:// site to use location"; return; }
+    btn.disabled=true; if(st)st.textContent="Getting your location…";
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const la=pos.coords.latitude, ln=pos.coords.longitude, acc=Math.round(pos.coords.accuracy||0);
+      const latEl=document.getElementById('f_lat'), lngEl=document.getElementById('f_lng'), lblEl=document.getElementById('f_pinlabel');
+      if(latEl)latEl.value=la.toFixed(6);
+      if(lngEl)lngEl.value=ln.toFixed(6);
+      if(st)st.innerHTML="📍 "+la.toFixed(5)+", "+ln.toFixed(5)+(acc?(' <span style="color:var(--ink-faint)">±'+acc+'m</span>'):'');
+      btn.disabled=false; if(lblEl)lblEl.textContent="Pin dropped — update";
+      toast("Pinned your current location");
+    }, err=>{
+      btn.disabled=false;
+      if(st)st.textContent = err.code===1 ? "Location blocked — allow it in Settings ▸ Safari"
+        : err.code===3 ? "Location timed out — try again" : "Couldn't get your location";
+    }, {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+  };
+  const cancelBtn=document.getElementById('f_cancel');
+  if(cancelBtn) cancelBtn.onclick=()=>{ if(id)openDetail(id); else hideSheet(); };
+  // Visit history: editable working copy of {date,color,note}, newest first.
+  let visits=parseVisits(o.visits);
+  let pickColor="";
+  const vcwrap=document.getElementById('f_vcolor');
+  if(vcwrap) vcwrap.querySelectorAll('[data-vc]').forEach(b=>{
+    b.onclick=()=>{ const c=b.getAttribute('data-vc'); pickColor=(pickColor===c)?"":c;
+      vcwrap.querySelectorAll('.vcolorbtn').forEach(x=>x.classList.toggle('on',x.getAttribute('data-vc')===pickColor)); };
+  });
+  const renderVisits=()=>{
+    const box=document.getElementById('f_visitlist');
+    if(!box) return;
+    if(!visits.length){ box.innerHTML='<div class="visitempty">No visits logged yet.</div>'; return; }
+    box.innerHTML=visits.map((v,i)=>{
+      const dot=v.color?`<span class="vdot" style="background:${VCOLORS[v.color]||'#ccc'}" title="${VLABEL[v.color]||''}"></span>`:'';
+      const note=v.note?`<span class="vnotetag">${esc(v.note)}</span>`:'';
+      const rep=v.rep?`<span class="vnotetag" style="background:var(--teal-wash);color:var(--teal-deep);">${esc(v.rep)}</span>`:'';
+      return `<div class="visititem"><span class="vleft">${dot}${esc(fmtDate(v.date))}${note}${rep}</span><button type="button" data-vi="${i}" class="visitdel">Remove</button></div>`;
+    }).join('');
+    box.querySelectorAll('[data-vi]').forEach(b=>{ b.onclick=()=>{ visits.splice(+b.getAttribute('data-vi'),1); renderVisits(); }; });
+  };
+  renderVisits();
+  const addBtn=document.getElementById('f_visitadd');
+  if(addBtn) addBtn.onclick=()=>{
+    const dEl=document.getElementById('f_visitdate'); const v=normDate(dEl?dEl.value:"");
+    if(!v){toast("Pick a date first");return;}
+    const vnEl=document.getElementById('f_vnote'); const note=vnEl?vnEl.value.trim():"";
+    // one entry per date: update existing date's color/note, else add.
+    // Stamp the current rep so the team can see who logged each visit.
+    const ex=visits.find(x=>x.date===v);
+    if(ex){ ex.color=pickColor||ex.color; if(note)ex.note=note; if(meName())ex.rep=meName(); toast("Updated visit on "+fmtDate(v)); }
+    else { visits.push({date:v,color:pickColor,note,rep:meName()}); toast("Visit logged"+(meName()?(" by "+meName()):"")+" — tap Save to keep it"); }
+    visits.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+    pickColor=""; if(vcwrap) vcwrap.querySelectorAll('.vcolorbtn').forEach(x=>x.classList.remove('on'));
+    if(vnEl) vnEl.value="";
+    renderVisits();
+  };
+  const saveBtn=document.getElementById('f_save');
+  if(saveBtn) saveBtn.onclick=function(){ this.disabled=true; saveForm(id,()=>visits,()=>activeState); };
+  showSheet();
+}
+
+function saveForm(id,getVisits,getActive){
+  const g=x=>{const el=document.getElementById(x);return el?el.value.trim():"";};
+  const existing=id?officeById(id):null;
+  let name=g('f_name'), city=g('f_city');
+  if(!name&&existing)name=existing.name||"";
+  if(!city&&existing)city=existing.city||"";
+  if(!id){
+    if(!name){toast("Name is required");return;}
+    if(!city){toast("City is required");return;}
+  } else if(!name){
+    name=(existing&&existing.name)||"Untitled record";
+  }
+  let visits=parseVisits(getVisits?getVisits():[]);
+  if(!id && !visits.length) visits=[{date:todayStr(),color:"",note:"",rep:meName()}];
+  const data={name,addr:g('f_addr'),city,state:g('f_state'),zip:g('f_zip'),
+    lat:parseFloat(g('f_lat'))||"",lng:parseFloat(g('f_lng'))||"",
+    phone:g('f_phone'),email:g('f_email'),notes:g('f_notes'),visits,
+    active:(getActive?getActive():true)};
+  // capture each custom field by its key
+  (CFG.fields||[]).forEach(f=>{ data[f.key]=g('f_'+f.key); });
+  pushUndo(id?"edit "+name:"add "+name);
+  if(!id){
+    data.id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    data.visited=true;
+    data.addedBy=meName();
+    store.add.push(data);
+  } else if(id[0]==="s"){
+    const idx=parseInt(id.slice(1),10);
+    store.over[idx]=Object.assign({},store.over[idx],data,{visited:true});
+  } else {
+    const a=store.add.find(x=>x.id===id); if(a)Object.assign(a,data);
+  }
+  save(true); rebuild(); render();
+  toast("Saved",true);
+  const newId=id||data.id;
+  openDetail(newId);
+}
+
+function delOffice(id){
+  const o=officeById(id); if(!o)return;
+  if(!confirm("Delete \""+o.name+"\"? This can be undone.")) return;
+  pushUndo("delete "+o.name);
+  if(id[0]==="s"){ store.del.push(parseInt(id.slice(1),10)); delete store.over[parseInt(id.slice(1),10)]; }
+  else { store.add=store.add.filter(x=>x.id!==id); }
+  save(true); rebuild(); render(); hideSheet();
+  toast("Deleted",true);
+}
+
+// Add/append a note straight from a map pin popup (visiting a practice in the field)
+function quickNote(id){
+  const o=officeById(id); if(!o) return;
+  const ta=document.getElementById('pq_'+id);
+  const txt=(ta?ta.value:'').trim();
+  if(!txt){ toast("Type a note first"); return; }
+  pushUndo("note "+o.name);
+  const stamp=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  const line=`[${stamp}] ${txt}`;
+  const newNotes = o.notes ? (o.notes.trimEnd()+"\n"+line) : line;
+  if(id[0]==="s"){
+    const idx=parseInt(id.slice(1),10);
+    store.over[idx]=Object.assign({},store.over[idx],{notes:newNotes,visited:true});
+  } else {
+    const a=store.add.find(x=>x.id===id); if(a){ a.notes=newNotes; a.visited=true; }
+  }
+  save(true); rebuild(); render();
+  // re-open this marker's popup with the freshly saved note
+  if(clusterLayer){
+    clusterLayer.eachLayer(m=>{ if(m._oid===id){ try{ clusterLayer.zoomToShowLayer(m,()=>m.openPopup()); }catch(e){ m.openPopup(); } } });
+  }
+  toast("Note saved",true);
+}
+
+/* ---------- export / email ---------- */
+function buildCSV(onlyVisited){
+  const rows=DB.filter(o=>onlyVisited?isVisited(o):true);
+  const customLabels=(CFG.fields||[]).map(f=>f.label);
+  const head=["Name","Address","City","State","ZIP","Latitude","Longitude","Phone","Email"]
+    .concat(customLabels)
+    .concat(["Visited","Active","Added By","Last Visited","Latest Status","Logged By (latest)","Visit Count","All Visit Dates","Notes"]);
+  const q=v=>{v=(v==null?"":String(v));return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const lines=[head.join(",")];
+  rows.forEach(o=>{
+    const row=[o.name,o.addr,o.city,o.state||"",o.zip,o.lat,o.lng,o.phone,o.email]
+      .concat((CFG.fields||[]).map(f=>o[f.key]||""))
+      .concat([isVisited(o)?"Yes":"No",o.active===false?"Inactive":"Active",o.addedBy||"",
+        lastVisit(o)?fmtDate(lastVisit(o)):"",lastColor(o)?VLABEL[lastColor(o)]:"",
+        (o.visits&&o.visits.length&&o.visits[0].rep)?o.visits[0].rep:"",
+        (o.visits&&o.visits.length)||0,
+        (o.visits&&o.visits.length)?o.visits.map(v=>fmtDate(v.date)+(v.color?" ("+VLABEL[v.color]+")":"")+(v.rep?" "+v.rep:"")).join(" | "):"",
+        o.notes]);
+    lines.push(row.map(q).join(","));
+  });
+  return {csv:lines.join("\r\n"),count:rows.length};
+}
+function downloadCSV(onlyVisited){
+  const {csv,count}=buildCSV(onlyVisited);
+  const blob=new Blob([csv],{type:"text/csv"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download=`Salesly-${onlyVisited?'visited':'all'}-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(`Exported ${count} offices`);
+}
+function emailCSV(){
+  const {csv,count}=buildCSV(true);
+  // try Web Share with file (iOS Safari supports navigator.share files)
+  const file=new File([csv],`Salesly-visited-${new Date().toISOString().slice(0,10)}.csv`,{type:"text/csv"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:"Salesly — Visited Offices",text:`${count} visited offices for marketing.`}).catch(()=>{});
+  } else {
+    // fallback: mailto with summary (CSV body truncated by mail clients, so also trigger download)
+    downloadCSV(true);
+    const body=encodeURIComponent(`${count} visited dental offices attached (downloaded as CSV — please attach the file).\n\nGenerated by Salesly.`);
+    location.href=`mailto:?subject=${encodeURIComponent('Salesly — Visited Offices ('+count+')')}&body=${body}`;
+  }
+}
+function openRoute(){
+  // Two ways to route:
+  //  (A) anchor on a specific office (searchable) -> route nearest-next from it,
+  //      drawing from ALL offices that match active status/rep filters (location-agnostic).
+  //  (B) no anchor -> route the current on-screen filter, starting from GPS.
+  const curSet=DB.filter(matchFilter).filter(o=>o.lat&&o.lng);
+  document.getElementById('sheetTitle').textContent="Build Route";
+  const haveGPS=!!userPos;
+  let anchorId=null;           // chosen anchor office id (anchor mode) or null
+  let stopN=9;
+
+  document.getElementById('sheetBody').innerHTML=`
+    <div class="fld"><label>Start from a specific office</label>
+      <input type="text" id="rt_search" placeholder="Type an office name…" autocomplete="off" style="width:100%;">
+      <div id="rt_results" style="margin-top:6px;"></div>
+      <div id="rt_anchor" style="margin-top:6px;"></div>
+    </div>
+    <div id="rt_gpsnote" style="font-size:12px;color:var(--ink-faint);line-height:1.45;margin:2px 0 14px;"></div>
+    <div class="fld"><label>How many stops?</label>
+      <select id="rt_n"></select></div>
+    <p style="color:var(--ink-faint);font-size:12px;line-height:1.45;margin:8px 0 16px;">Search an office to anchor the route there (stop #1) — it then fills in the nearest offices around it. Any Status/Rep filter still applies to the pool. Maps apps reliably handle ~9–10 stops; above that some may be dropped.</p>
+    <div id="rt_list" style="margin-bottom:16px;"></div>
+    <button class="btn btn-primary" id="rt_apple" style="width:100%;margin-bottom:9px;">Open in Apple Maps</button>
+    <button class="btn" id="rt_google" style="width:100%;background:var(--teal-wash);color:var(--teal-deep);">Open in Google Maps</button>`;
+
+  const $=id=>document.getElementById(id);
+
+  function currentPool(){
+    if(anchorId) return DB.filter(poolMatch).filter(o=>o.lat&&o.lng);
+    return curSet;
+  }
+  function rebuildStopOptions(poolLen){
+    const maxN=Math.min(Math.max(poolLen,2),25);
+    const sel=$('rt_n'); const prev=stopN;
+    let html="";
+    for(let n=2;n<=maxN;n++){ html+=`<option value="${n}">${n} stops${n>10?' — apps may drop some':''}</option>`; }
+    sel.innerHTML=html;
+    stopN=Math.min(prev,maxN); if(stopN<2)stopN=Math.min(2,maxN); sel.value=String(stopN);
+  }
+  function computeOrdered(){
+    const pool=currentPool();
+    if(anchorId){
+      const anchor=DB.find(o=>o.id===anchorId);
+      if(!anchor||!anchor.lat||!anchor.lng) return [];
+      const rest=pool.filter(o=>o.id!==anchorId);
+      return [anchor].concat(routeOrder(rest, +anchor.lat, +anchor.lng)).slice(0,stopN);
+    }
+    if(haveGPS) return routeOrder(pool, userPos.lat, userPos.lng).slice(0,stopN);
+    if(!pool.length) return [];
+    return routeOrder(pool, +pool[0].lat, +pool[0].lng).slice(0,stopN);
+  }
+  function renderRoute(){
+    rebuildStopOptions(currentPool().length);
+    const ordered=computeOrdered();
+    const sLat=(!anchorId&&haveGPS)?userPos.lat:null;
+    const sLng=(!anchorId&&haveGPS)?userPos.lng:null;
+    $('rt_list').innerHTML=ordered.length?ordered.map((o,i)=>`<div style="display:flex;gap:9px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);">
+      <span style="font-family:var(--mono);font-weight:700;color:var(--amber);min-width:20px;">${i+1}</span>
+      <span style="font-size:13.5px;"><b>${esc(o.name||'(no name)')}</b> <span style="color:var(--ink-soft)">— ${esc(o.city||'')}</span></span></div>`).join('')
+      :`<p style="color:var(--ink-soft);font-size:13px;">No mappable offices to route. Pick an anchor office or adjust your filters.</p>`;
+    $('rt_gpsnote').textContent = anchorId
+      ? "Routing from your chosen office through the nearest offices around it."
+      : (haveGPS?"Routing from your current location. Or search an office above to anchor the route there."
+                :"Tip: tap the locate button on the map to start from where you are, or search an office above to anchor the route.");
+    $('rt_apple').onclick=()=>{ const u=routeAppleURL(ordered,sLat,sLng); if(u)window.open(u,'_blank'); };
+    $('rt_google').onclick=()=>{ const u=routeGoogleURL(ordered,sLat,sLng); if(u)window.open(u,'_blank'); };
+  }
+  function showAnchorChip(){
+    const a=anchorId?DB.find(o=>o.id===anchorId):null;
+    $('rt_anchor').innerHTML = a
+      ? `<span class="subchip on" style="display:inline-flex;align-items:center;gap:7px;">Anchor: ${esc(a.name||'(no name)')} — ${esc(a.city||'')} <span id="rt_clear" style="cursor:pointer;font-weight:700;">✕</span></span>`
+      : "";
+    const clr=$('rt_clear'); if(clr) clr.onclick=()=>{ anchorId=null; $('rt_search').value=""; $('rt_results').innerHTML=""; showAnchorChip(); renderRoute(); };
+  }
+  $('rt_search').oninput=()=>{
+    const q=$('rt_search').value.toLowerCase().trim();
+    const box=$('rt_results');
+    if(q.length<2){ box.innerHTML=""; return; }
+    const S=v=>(v==null?"":String(v)).toLowerCase();
+    const hits=DB.filter(o=>o.lat&&o.lng&&(S(o.name).includes(q)||S(o.city).includes(q)||S(o.addr).includes(q))).slice(0,8);
+    box.innerHTML=hits.length?hits.map(o=>`<div class="rt-hit" data-id="${esc(o.id)}" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:5px;cursor:pointer;font-size:13.5px;"><b>${esc(o.name||'(no name)')}</b> <span style="color:var(--ink-soft)">— ${esc(o.city||'')}</span></div>`).join('')
+      :`<div style="font-size:13px;color:var(--ink-soft);padding:6px 2px;">No matches.</div>`;
+    box.querySelectorAll('.rt-hit').forEach(el=>{ el.onclick=()=>{
+      anchorId=el.getAttribute('data-id');
+      $('rt_search').value=""; box.innerHTML="";
+      showAnchorChip(); renderRoute();
+    };});
+  };
+  $('rt_n').onchange=()=>{ stopN=parseInt($('rt_n').value,10)||9; renderRoute(); };
+
+  showAnchorChip();
+  renderRoute();
+  showSheet();
+}
+function openExport(){
+  document.getElementById('sheetTitle').textContent="Export / Share";
+  document.getElementById('sheetBody').innerHTML=`
+    <button class="exp-opt" id="ex_share">
+      <span class="exp-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal-deep)" stroke-width="2.2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v14"/></svg></span>
+      <span><span class="et">Share visited (for Marketing)</span><span class="ed">Send CSV of visited offices via Mail / AirDrop</span></span></button>
+    <button class="exp-opt" id="ex_visited">
+      <span class="exp-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg></span>
+      <span><span class="et">Download visited only</span><span class="ed">CSV of offices you've visited / noted</span></span></button>
+    <button class="exp-opt" id="ex_all">
+      <span class="exp-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" stroke-width="2.2"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg></span>
+      <span><span class="et">Download full database</span><span class="ed">All ${DB.length.toLocaleString()} offices as CSV</span></span></button>
+    <div style="margin-top:16px;padding:13px;background:var(--amber-wash);border-radius:11px;font-size:12.5px;color:var(--ink-soft);line-height:1.5;">
+      <b>iPhone tip:</b> "Share" opens the iOS share sheet — pick Mail to send the file straight to your marketing team, or AirDrop it. If sharing isn't available, the file downloads to Files and Mail opens for you to attach it.
+    </div>`;
+  const exShare=document.getElementById('ex_share'); if(exShare) exShare.onclick=()=>{hideSheet();setTimeout(emailCSV,250);};
+  const exVis=document.getElementById('ex_visited'); if(exVis) exVis.onclick=()=>{downloadCSV(true);};
+  const exAll=document.getElementById('ex_all'); if(exAll) exAll.onclick=()=>{downloadCSV(false);};
+  showSheet();
+}
+
+function setSyncBadge(){
+  const dot=document.getElementById('syncDot'), lbl=document.getElementById('syncLabel');
+  if(!dot||!lbl) return;
+  if(cloudOn){
+    dot.classList.add('on');
+    let ago="";
+    if(lastSyncAt){
+      const s=Math.round((Date.now()-lastSyncAt)/1000);
+      ago = s<5?" · just now" : s<60?(" · "+s+"s ago") : (" · "+Math.round(s/60)+"m ago");
+      lbl.textContent="Team sync: on"+ago;
+    } else {
+      lbl.textContent="Team sync: connecting…";
+    }
+  }
+  else { dot.classList.remove('on'); lbl.textContent="Team sync: off"; }
+}
+function openSync(){
+  document.getElementById('sheetTitle').textContent="Team Sync";
+  const on=cloudOn;
+  // Apps Script source shown to the user — kept out of the template literal
+  // below (assembled by lines) so its braces/quotes don't fight the HTML.
+  const gsScript=[
+    '// Salesly — row-per-record sync + append-only VisitLog + Config tab.',
+    '// Tab 1 (offices): one editable row per office (unchanged, fully wipe-protected).',
+    '// Tab 2 ("VisitLog"): one row per visit, APPEND-ONLY. Never edited or cleared by',
+    '// the app, so it is a safe, readable, sortable activity ledger.',
+    'var COLS=["id","name","addr","city","state","zip","lat","lng","phone","email","c1","c2","c3","c4","c5","c6","visited","notes","visits"];',
+    'var LOG_COLS=["logId","office","city","date","status","note","rep","officeId"];',
+    'function sheet_(){ return SpreadsheetApp.getActiveSpreadsheet().getSheets()[0]; }',
+    'function logSheet_(){',
+    '  var ss=SpreadsheetApp.getActiveSpreadsheet();',
+    '  var sh=ss.getSheetByName("VisitLog");',
+    '  if(!sh){ sh=ss.insertSheet("VisitLog"); sh.getRange(1,1,1,LOG_COLS.length).setValues([LOG_COLS]); sh.setFrozenRows(1); }',
+    '  else { var f=sh.getRange(1,1,1,LOG_COLS.length).getValues()[0]; if(f[0]!=="logId"){ sh.getRange(1,1,1,LOG_COLS.length).setValues([LOG_COLS]); sh.setFrozenRows(1); } }',
+    '  return sh;',
+    '}',
+    '// Existing logIds already in the VisitLog (so we only append NEW visit lines).',
+    'function existingLogIds_(sh){',
+    '  var ids={}; var last=sh.getLastRow();',
+    '  if(last>1){ var v=sh.getRange(2,1,last-1,1).getValues(); for(var i=0;i<v.length;i++){ var id=String(v[i][0]).trim(); if(id) ids[id]=1; } }',
+    '  return ids;',
+    '}',
+    'function ensureHeader_(sh){',
+    '  var width=sh.getLastColumn();',
+    '  var first=sh.getRange(1,1,1,Math.max(width,COLS.length)).getValues()[0];',
+    '  if(first[0]!=="id" || width<COLS.length){ sh.getRange(1,1,1,COLS.length).setValues([COLS]); sh.setFrozenRows(1); }',
+    '}',
+    'function getCfg_(){',
+    '  var ss=SpreadsheetApp.getActiveSpreadsheet();',
+    '  var sh=ss.getSheetByName("Config");',
+    '  if(!sh) return null;',
+    '  var v=sh.getRange("A1").getValue(); if(!v) return null;',
+    '  try{ return JSON.parse(v); }catch(e){ return null; }',
+    '}',
+    'function setCfg_(cfg){',
+    '  if(!cfg) return;',
+    '  var ss=SpreadsheetApp.getActiveSpreadsheet();',
+    '  var sh=ss.getSheetByName("Config");',
+    '  if(!sh){ sh=ss.insertSheet("Config"); sh.getRange("B1").setValue("Salesly field config — managed by the app; do not edit A1 by hand."); }',
+    '  sh.getRange("A1").setValue(JSON.stringify(cfg));',
+    '}',
+    'function doGet(){',
+    '  var sh=sheet_(); ensureHeader_(sh);',
+    '  var last=sh.getLastRow(); var rows=[];',
+    '  if(last>1){ rows=sh.getRange(2,1,last-1,COLS.length).getValues()',
+    '    .filter(function(r){return String(r[0]).trim()!=="";}); }',
+    '  var out=JSON.stringify({cols:COLS,rows:rows,cfg:getCfg_()});',
+    '  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);',
+    '}',
+    'function doPost(e){',
+    '  var lock=LockService.getScriptLock();',
+    '  try{ lock.waitLock(20000); }catch(err){ return out_("busy"); }',
+    '  try{',
+    '    var body=(e&&e.postData&&e.postData.contents)||"{}";',
+    '    var doc=JSON.parse(body); var incoming=doc.rows||[];',
+    '    var sh=sheet_(); ensureHeader_(sh);',
+    '    var last=sh.getLastRow();',
+    '    var map={}; var order=[];',
+    '    if(last>1){',
+    '      var cur=sh.getRange(2,1,last-1,COLS.length).getValues();',
+    '      for(var i=0;i<cur.length;i++){ var id=String(cur[i][0]).trim(); if(id){ if(!map[id])order.push(id); map[id]=cur[i]; } }',
+    '    }',
+    '    var before=order.length;',
+    '    for(var j=0;j<incoming.length;j++){',
+    '      var r=incoming[j]; var rid=String(r[0]).trim(); if(!rid) continue;',
+    '      var isDel=String(r[COLS.indexOf("visited")]).trim().toLowerCase()==="deleted";',
+    '      if(isDel){ if(map[rid]){ delete map[rid]; order=order.filter(function(x){return x!==rid;}); } continue; }',
+    '      if(!map[rid]) order.push(rid);',
+    '      map[rid]=padRow_(r);',
+    '    }',
+    '    var explicitDeletes=0;',
+    '    for(var k=0;k<incoming.length;k++){ if(String(incoming[k][COLS.indexOf("visited")]).trim().toLowerCase()==="deleted") explicitDeletes++; }',
+    '    var after=order.length;',
+    '    if(before-after > Math.max(explicitDeletes,0)){ return out_("refused: would remove unexplained rows"); }',
+    '    if(before>0 && after===0){ return out_("refused: would empty sheet"); }',
+    '    var write=order.map(function(id){return map[id];});',
+    '    var lastNow=sh.getLastRow();',
+    '    if(lastNow>1) sh.getRange(2,1,lastNow-1,COLS.length).clearContent();',
+    '    if(write.length) sh.getRange(2,1,write.length,COLS.length).setValues(write);',
+    '    // ---- store the field config if the app sent one (label sync) ----',
+    '    try{ if(doc.cfg) setCfg_(doc.cfg); }catch(cfgErr){ /* config is best-effort, never blocks sync */ }',
+    '    // ---- APPEND new visits to the VisitLog tab (append-only, never cleared) ----',
+    '    try{ appendVisitLog_(map, order); }catch(logErr){ /* logging must never break office sync */ }',
+    '    return out_("ok");',
+    '  } finally { lock.releaseLock(); }',
+    '}',
+    '// Derive a stable per-visit id from officeId+date so each visit is logged ONCE,',
+    '// even though the app re-sends the whole office on every push.',
+    'function appendVisitLog_(map, order){',
+    '  var lsh=logSheet_();',
+    '  var have=existingLogIds_(lsh);',
+    '  var vIdx=COLS.indexOf("visits");',
+    '  var add=[];',
+    '  for(var a=0;a<order.length;a++){',
+    '    var row=map[order[a]]; if(!row) continue;',
+    '    var officeId=String(row[0]).trim();',
+    '    var officeName=String(row[COLS.indexOf("name")]||"");',
+    '    var city=String(row[COLS.indexOf("city")]||"");',
+    '    var cell=String(row[vIdx]||""); if(!cell) continue;',
+    '    var parts=cell.split("|");',
+    '    for(var p=0;p<parts.length;p++){',
+    '      var seg=parts[p].trim(); if(!seg) continue;',
+    '      var f=seg.split("~");',
+    '      var date=(f[0]||"").trim(); if(!date) continue;',
+    '      var color=(f[1]||"").trim(); var note=(f[2]||"").trim(); var rep=(f[3]||"").trim();',
+    '      var logId=officeId+"|"+date;',
+    '      if(have[logId]) continue;     // already logged this office+date',
+    '      have[logId]=1;',
+    '      var status=color==="green"?"Good":color==="yellow"?"Okay":color==="red"?"Poor":"";',
+    '      add.push([logId, officeName, city, date, status, note, rep, officeId]);',
+    '    }',
+    '  }',
+    '  if(add.length){ var start=lsh.getLastRow()+1; lsh.getRange(start,1,add.length,LOG_COLS.length).setValues(add); }',
+    '}',
+    'function padRow_(r){ var o=r.slice(0,COLS.length); while(o.length<COLS.length)o.push(""); return o; }',
+    'function out_(s){ return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT); }'
+  ].join("\n");
+  document.getElementById('sheetBody').innerHTML=`
+    <div style="font-size:13px;color:var(--ink-soft);line-height:1.55;margin-bottom:14px;">
+      Turn on shared mode so everyone with the link sees the same offices, notes and visits. Each touched office is one editable row in your Google Sheet — you can change cells right in the Sheet and the app picks it up within about 15 seconds. Leave blank to keep data only on this device.
+    </div>
+    <div style="font-size:12px;color:var(--ink);font-weight:700;margin-bottom:4px;">Status</div>
+    <div style="font-size:13px;margin-bottom:14px;color:${on?'var(--green)':'var(--ink-faint)'};font-family:var(--mono);">
+      ${on?'● Connected — sharing with your team':'○ Off — local only on this device'}
+    </div>
+    <div class="fld"><label>Apps Script Web App URL</label>
+      <input id="sy_url" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(GS_URL)}"></div>
+    <div class="actions" style="margin-top:2px;">
+      <button class="btn btn-ghost" id="sy_off">Turn off</button>
+      <button class="btn btn-primary" id="sy_save">Save &amp; connect</button>
+    </div>
+    ${on?`<button class="btn btn-ghost" id="sy_now" style="width:100%;margin-top:9px;">↻ Sync now</button>`:``}
+    <button class="btn btn-ghost" id="sy_restore" style="width:100%;margin-top:9px;">⟳ Restore full office list</button>
+    <div style="font-size:11px;color:var(--ink-soft);margin-top:5px;line-height:1.5;">Brings back all ${SEED.length.toLocaleString()} base offices if the list ever looks empty. Your added offices and notes are kept.</div>
+    <details style="margin-top:16px;">
+      <summary style="font-size:12.5px;color:var(--teal-deep);font-weight:700;cursor:pointer;">One-time setup (≈5 min)</summary>
+      <ol style="font-size:12px;color:var(--ink-soft);line-height:1.6;padding-left:18px;margin-top:8px;">
+        <li>Create a new Google Sheet (sheets.new). This is where the data lives.</li>
+        <li>In the Sheet, open <b>Extensions ▸ Apps Script</b>.</li>
+        <li>Delete any sample code, paste the script below, and click <b>Save</b>.</li>
+        <li>Click <b>Deploy ▸ New deployment</b>. Set type to <b>Web app</b>. Under "Who has access" choose <b>Anyone</b>. Click <b>Deploy</b> and authorize when prompted.</li>
+        <li>Copy the <b>Web app URL</b> it gives you (ends in <code>/exec</code>), paste it in the field above, then <b>Save &amp; connect</b>.</li>
+        <li>Share your GitHub Pages link with the team — everyone reads &amp; writes the same Sheet.</li>
+      </ol>
+      <div style="font-size:11.5px;color:var(--ink-soft);margin-top:6px;line-height:1.5;">Editing in the Sheet: each office is one row on the first tab. Change any cell (notes, scanner, lab, lat/lng…) and the app updates on its next check. To remove an office, type <b>DELETED</b> in its <b>visited</b> column. Don't change the <b>id</b> column or the header row. A second <b>VisitLog</b> tab fills in automatically — one row per visit (rep, office, date, status, note) — as a read-only activity ledger you can sort and filter. The app only ever adds to it; edits there won't sync back, so it's safe to slice however you like.</div>
+      <div style="font-size:11px;color:var(--ink);font-weight:700;margin:8px 0 4px;">Apps Script to paste</div>
+      <textarea readonly id="sy_code" style="width:100%;min-height:150px;font-family:var(--mono);font-size:10.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px;line-height:1.45;white-space:pre;color:var(--ink);">${esc(gsScript)}</textarea>
+      <button class="btn btn-ghost" id="sy_copy" style="margin-top:8px;">Copy script</button>
+      <div style="font-size:11.5px;color:var(--amber);margin-top:8px;">Note: "Anyone" access means anyone with the link can read &amp; edit (what you asked for). The marketing team can also open the Sheet directly. For a private team, add a password layer later.</div>
+    </details>`;
+  const copyBtn=document.getElementById('sy_copy');
+  if(copyBtn) copyBtn.onclick=()=>{
+    const ta=document.getElementById('sy_code'); if(ta)ta.select();
+    try{document.execCommand('copy');toast("Script copied");}catch(e){
+      try{navigator.clipboard.writeText(gsScript);toast("Script copied");}catch(_){toast("Select and copy manually");}
+    }
+  };
+  const saveBtn=document.getElementById('sy_save');
+  if(saveBtn) saveBtn.onclick=async()=>{
+    const uEl=document.getElementById('sy_url'); const u=uEl?uEl.value.trim():"";
+    if(!u){toast("Paste your Web App URL");return;}
+    if(!/^https:\/\/script\.google\.com\/.*\/exec/.test(u)){toast("That doesn't look like an /exec URL");return;}
+    pulling=false; pushing=false;            // clear any stuck locks
+    cloudSaveConfig(u); cloudInit(); cloudUnsubscribe();
+    toast("Connecting…");
+    const pulled=await cloudPull(); await cloudHeal(); cloudSubscribe();
+    rebuild(); render(); setSyncBadge(); hideSheet();
+    toast(pulled?"Connected — pulled team data":"Connected — sharing this device's data");
+  };
+  const restoreBtn=document.getElementById('sy_restore');
+  if(restoreBtn) restoreBtn.onclick=async()=>{
+    if(!confirm("Restore all "+SEED.length.toLocaleString()+" base offices? Your added offices and notes are kept; this just un-hides any that went missing.")) return;
+    store.del=[];                       // un-hide every base office
+    save(true); rebuild(); render();
+    if(cloudOn){ try{ pulling=false; pushing=false; await cloudPush(true); }catch(e){} setSyncBadge(); }
+    hideSheet();
+    toast("Restored "+DB.length.toLocaleString()+" offices");
+  };
+  const nowBtn=document.getElementById('sy_now');
+  if(nowBtn) nowBtn.onclick=async()=>{
+    pulling=false; pushing=false;            // clear any stuck locks
+    cloudInit(); cloudUnsubscribe();
+    toast("Syncing…");
+    const changed=await cloudPull(); await cloudHeal(); cloudSubscribe();
+    rebuild(); render(); setSyncBadge();
+    toast("Synced");
+  };
+  const offBtn=document.getElementById('sy_off');
+  if(offBtn) offBtn.onclick=()=>{
+    cloudSaveConfig(""); cloudOn=false; cloudUnsubscribe();
+    pulling=false; pushing=false;
+    setSyncBadge(); hideSheet(); toast("Team sync turned off");
+  };
+  showSheet();
+}
+/* ---------- who am I (rep identity) ---------- */
+function updateMeBadge(){
+  const el=document.getElementById('meBadge');
+  if(!el) return;
+  if(ME){ el.textContent="I am: "+ME.name+(ME.role==="admin"?" (Admin)":""); }
+  else { el.textContent="Set who you are"; }
+  el.style.display="";
+}
+// First-open / switch-identity picker. Pick once; remembered on this device.
+function openWhoAmI(){
+  document.getElementById('sheetTitle').textContent="Who are you?";
+  const opts=REPS.map(r=>`<button class="exp-opt" data-me="${esc(r.id)}">
+      <span class="exp-ic" style="font-family:var(--display);font-weight:700;color:var(--teal-deep);">${esc((r.name||'?').slice(0,1).toUpperCase())}</span>
+      <span><span class="et">${esc(r.name)}${r.role==="admin"?' · Admin':''}</span><span class="ed">${esc(r.territory||'No territory set')}${ME&&ME.id===r.id?' · current':''}</span></span>
+    </button>`).join('');
+  document.getElementById('sheetBody').innerHTML=`
+    <div style="font-size:13px;color:var(--ink-soft);line-height:1.55;margin-bottom:14px;">
+      Pick who's using this device. Your visits and added offices get stamped with your name so the team can see who did what. You can switch anytime in Team settings. (This identifies you on this device — it isn't a password.)
+    </div>
+    ${opts}
+    ${(isAdmin()||!ME)?`<button class="btn btn-ghost" id="wai_manage" style="width:100%;margin-top:8px;">Manage reps</button>`:''}
+    ${isAdmin()?`
+      <div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--line);">
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);margin-bottom:8px;">Admin</div>
+        <button class="btn btn-ghost" id="wai_import" style="width:100%;margin-bottom:8px;">Import records (CSV)</button>
+        <button class="btn btn-ghost" id="wai_fields" style="width:100%;margin-bottom:8px;">Customize fields</button>
+        <button class="btn btn-ghost" id="wai_setup" style="width:100%;">CRM name &amp; logo</button>
+      </div>`:''}`;
+  REPS.forEach(r=>{
+    const b=document.querySelector('[data-me="'+r.id+'"]');
+    if(b) b.onclick=()=>{ setMe(r.id); updateMeBadge(); rebuild(); render(); hideSheet(); toast("You're set as "+r.name); };
+  });
+  const mng=document.getElementById('wai_manage');
+  if(mng) mng.onclick=openManageReps;
+  const imp=document.getElementById('wai_import'); if(imp) imp.onclick=openImport;
+  const fld=document.getElementById('wai_fields'); if(fld) fld.onclick=openFields;
+  const stp=document.getElementById('wai_setup'); if(stp) stp.onclick=openSetup;
+  showSheet();
+}
+function openManageReps(){
+  if(!isAdmin() && ME){ toast("Only an admin can manage reps"); return; }
+  document.getElementById('sheetTitle').textContent="Manage Reps";
+  const rows=REPS.map(r=>`<div class="dcard full" style="display:flex;align-items:center;gap:10px;">
+      <div style="flex:1;"><div class="dv">${esc(r.name)}${r.role==="admin"?' · Admin':''}</div><div class="dl">${esc(r.territory||'No territory')}</div></div>
+      ${r.id!=="ryan"?`<button class="visitdel" data-delrep="${esc(r.id)}">Remove</button>`:'<span class="dl">primary</span>'}
+    </div>`).join('');
+  document.getElementById('sheetBody').innerHTML=`
+    <div style="font-size:13px;color:var(--ink-soft);line-height:1.5;margin-bottom:12px;">Add the reps on your team. Each picks their own name on their device. Territory is an optional state used as a default view filter when you expand to other states.</div>
+    ${rows}
+    <div class="dl" style="margin:16px 0 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);">Add a rep</div>
+    <div class="fld" style="margin-bottom:8px;"><input id="nr_name" placeholder="Name (e.g. Bill)"></div>
+    <div class="row2" style="margin-bottom:8px;">
+      <div class="fld" style="margin-bottom:0;"><input id="nr_terr" placeholder="Territory (e.g. Texas)"></div>
+      <div class="fld" style="margin-bottom:0;"><select id="nr_role"><option value="rep">Rep</option><option value="admin">Admin</option></select></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="nr_back">Back</button>
+      <button class="btn btn-primary" id="nr_add">Add rep</button>
+    </div>`;
+  REPS.forEach(r=>{ const b=document.querySelector('[data-delrep="'+r.id+'"]');
+    if(b) b.onclick=()=>{ if(!confirm("Remove "+r.name+"? Their past visits stay stamped with their name."))return;
+      REPS=REPS.filter(x=>x.id!==r.id); saveReps(); if(ME&&ME.id===r.id){ME=null;try{localStorage.removeItem(ME_KEY);}catch(e){}} updateMeBadge(); openManageReps(); }; });
+  const back=document.getElementById('nr_back'); if(back) back.onclick=openWhoAmI;
+  const add=document.getElementById('nr_add'); if(add) add.onclick=()=>{
+    const name=((document.getElementById('nr_name')||{}).value||"").trim();
+    if(!name){toast("Enter a name");return;}
+    if(repByName(name)){toast("That name already exists");return;}
+    const terr=((document.getElementById('nr_terr')||{}).value||"").trim();
+    const role=((document.getElementById('nr_role')||{}).value||"rep");
+    const id=name.toLowerCase().replace(/[^a-z0-9]+/g,"")+Math.random().toString(36).slice(2,5);
+    REPS.push({id,name,role,territory:terr}); saveReps(); openManageReps(); toast("Added "+name);
+  };
+  showSheet();
+}
+
+function showSheet(){document.body.classList.add('sheet-open');document.getElementById('sheetBg').classList.add('show');document.getElementById('sheet').classList.add('show');}
+function hideSheet(){document.body.classList.remove('sheet-open');document.getElementById('sheetBg').classList.remove('show');document.getElementById('sheet').classList.remove('show');if(state.view==="map"&&mapObj){requestAnimationFrame(()=>{try{mapObj.invalidateSize(false);}catch(e){}});}}
+
+/* ---------- events ---------- */
+function wire(){
+  const on=(id,ev,fn)=>{ const el=document.getElementById(id); if(el) el.addEventListener(ev,fn); };
+  const mainEl=document.getElementById('main');
+  if(mainEl) mainEl.addEventListener('click',e=>{
+    const ch=e.target.closest('[data-cityhdr]');
+    if(ch){const c=ch.getAttribute('data-cityhdr');state.openCity=(state.openCity===c)?null:c;
+      const row=ch.closest('.cityrow');
+      if(row.classList.contains('open')&&state.openCity!==c){row.classList.remove('open');}
+      else if(state.openCity===c){document.querySelectorAll('.cityrow.open').forEach(r=>{if(r!==row)r.classList.remove('open');});row.classList.add('open');}
+      else{row.classList.toggle('open');}
+      return;}
+    const op=e.target.closest('[data-open]');
+    if(op){openDetail(op.getAttribute('data-open'));return;}
+  });
+  on('sheetBody','click',e=>{
+    const ed=e.target.closest('[data-edit]'); if(ed){openForm(ed.getAttribute('data-edit'));return;}
+    const dl=e.target.closest('[data-del]'); if(dl){delOffice(dl.getAttribute('data-del'));return;}
+  });
+  on('btnAdd','click',()=>openForm(null));
+  on('btnExport','click',openExport);
+  on('btnSync','click',openSync);
+  on('meBadge','click',openWhoAmI);
+  on('btnView','click',()=>setView(state.view==="map"?"list":"map"));
+  on('locateBtn','click',locateMe);
+  on('nearbyBtn','click',toggleNearby);
+  on('routeBtn','click',openRoute);
+  on('btnEmail','click',()=>{hideSheet();setTimeout(emailCSV,200);});
+  on('sheetX','click',hideSheet);
+  on('sheetBg','click',hideSheet);
+  let st;
+  on('search','input',e=>{clearTimeout(st);st=setTimeout(()=>{state.q=e.target.value.trim();render();},180);});
+  on('filterbar','click',e=>{
+    // Icon row — expand/collapse a group's panel (multiple can stay open)
+    const fi=e.target.closest('.ficon[data-grp]');
+    if(fi){ const g=fi.getAttribute('data-grp'); const i=state.openGroups.indexOf(g);
+      if(i>=0) state.openGroups.splice(i,1); else state.openGroups.push(g); render(); return; }
+    // Visit group — exclusive within the group; tap the active one again to clear
+    const gv=e.target.closest('[data-gv]');
+    if(gv){ const v=gv.getAttribute('data-gv'); state.gVisit=(state.gVisit===v)?"":v; render(); return; }
+    // Status group — exclusive; tap again to clear
+    const gs=e.target.closest('[data-gs]');
+    if(gs){ const v=gs.getAttribute('data-gs'); state.gStatus=(state.gStatus===v)?"":v; render(); return; }
+    // Heat group — multi-select (toggle each color in/out of the set)
+    const gh=e.target.closest('[data-gh]');
+    if(gh){ const c=gh.getAttribute('data-gh'); const i=state.gHeat.indexOf(c);
+      if(i>=0) state.gHeat.splice(i,1); else state.gHeat.push(c); render(); return; }
+    // More drawer toggle
+    if(e.target.closest('#moreBtn')){ state.showMore=!state.showMore; render(); return; }
+    // Clear all
+    if(e.target.closest('#clearBtn')){
+      state.gVisit=""; state.gStatus=""; state.gHeat=[]; state.filter="all";
+      state.repFilter=""; state.dFrom=""; state.dTo=""; render(); return;
+    }
+  });
+  // autosave safety on hide/blur
+  window.addEventListener('beforeunload',()=>{try{save(true);}catch(e){}});
+  window.addEventListener('pagehide',()=>{try{save(true);}catch(e){}});
+  document.addEventListener('visibilitychange',async ()=>{
+    if(document.hidden||!cloudOn) return;
+    pulling=false; pushing=false;
+    try{ const changed=await cloudPull(); if(changed){ rebuild(); render(); } }catch(e){}
+    if(!pollTimer) cloudSubscribe();
+  });
+  window.addEventListener('focus',()=>{ if(cloudOn&&!pollTimer) cloudSubscribe(); });
+}
+
+/* ---------- boot ---------- */
+// Expose popup-invoked handlers globally as a safety net.
+window.openDetail=openDetail; window.quickNote=quickNote; window.openForm=openForm;
+(async function init(){
+  load();
+  loadCfg();                      // CRM name + custom field definitions
+  loadReps(); loadMe();           // rep registry + this device's identity
+  applyBrand();                   // header reflects the configured CRM name/logo
+  cloudInit();
+  setSyncBadge();                 // reflect saved sync state immediately
+
+  // Wire up all buttons/handlers IMMEDIATELY, before any heavy work. The sync
+  // pill, Add, Export, search, filters etc. must respond even while the office
+  // list is still decompressing (or if decompression stalls). Previously wire()
+  // ran only AFTER decompressSeed(), so a slow/stuck decompress left every
+  // button dead — which looked like "clicking sync does nothing" / blank app.
+  wire();
+  setSyncBadge();
+
+  // Start cloud sync in parallel — it doesn't depend on the base list being ready.
+  if(cloudOn){
+    (async()=>{ try{ await cloudPull(); }catch(e){} cloudSubscribe(); try{rebuild();render();}catch(e){} setSyncBadge(); })();
+  }
+
+  // Build the base list. If it stalls/fails, the UI above is already alive and
+  // usable; show whatever synced data exists rather than a dead blank screen.
+  try{ SEED=await decompressSeed(); }
+  catch(e){ SEED=[]; try{rebuild();render();}catch(_){}
+    const m=document.getElementById('main');
+    if(m && !DB.length){ m.innerHTML='<div class="empty"><h3>Couldn\'t load the office list</h3><p>Pull to refresh or reopen the app. Your synced offices and the menu still work.</p></div>'; }
+    setSyncBadge(); return; }
+  rebuild(); render();
+  setSyncBadge();
+  updateMeBadge();
+  // First-run flow:
+  // - brand-new device, no identity yet → identity prompt (existing behavior)
+  // - admin on an unconfigured CRM (no template chosen) → setup wizard
+  const configured=!!(CFG.template||(CFG.fields&&CFG.fields.length));
+  if(!ME){ setTimeout(openWhoAmI,400); }
+  else if(isAdmin() && !configured){ setTimeout(openSetup,400); }
+})();
+</script>
+</body>
+</html>
